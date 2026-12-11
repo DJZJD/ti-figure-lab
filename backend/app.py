@@ -36,14 +36,38 @@ from . import graph_mapping
 from . import table_evidence
 from . import reported_mapping
 from . import paper_vision
+from . import figure_review
+from . import curve_trace
+from . import tifm_export
+from . import paper_draft
+from . import table_candidate_review
+from . import table_candidate_fragments
+from . import table_manual_entry
+from .core import profiles as core_profiles
+from .core import table_export as core_table_export
+from .core import table_binding as core_table_binding
+from .core import records_export as core_records_export
+from .core import profile_fields as core_profile_fields
+from .core import figure_adapter as core_figure_adapter
+from .core import figure_export as core_figure_export
+from .core import paper_bundle as core_paper_bundle
 
 ROOT=Path(__file__).resolve().parent.parent
+PROFILE_ROOT=ROOT/'profiles'
 DATA=Path(os.environ.get('TIFIGURE_DATA', 'D:/TiFigureLab/data' if os.name=='nt' else str(Path.home()/'.tifigure-lab')))
 DATA.mkdir(parents=True,exist_ok=True)
 IMAGES=DATA/'images'; IMAGES.mkdir(exist_ok=True)
 REFERENCES=DATA/'references'; REFERENCES.mkdir(exist_ok=True)
 DB=DATA/'workspace.sqlite3'
 TABLE_SOURCE_ROOT=Path(os.environ.get('TIFIGURE_SOURCE_ROOT',str(ROOT/'data/papers')))
+TABLE_CANDIDATE_ROOT=Path(os.environ.get('TIFIGURE_TABLE_CANDIDATE_ROOT',str(ROOT/'tmp/docling-bench/normalized-20261106')))
+TABLE_CANDIDATE_BASELINE_ROOT=Path(os.environ.get('TIFIGURE_TABLE_BASELINE_ROOT',str(ROOT/'outputs/holdout-table-candidates-20261104')))
+PAPER_SOURCE_ROOT=Path(os.environ.get('TIFIGURE_PAPER_SOURCE_ROOT',str(Path.home()/'Desktop/Ti') if os.name=='nt' else str(ROOT/'data/papers')))
+TABLE_CANDIDATE_REVIEW_ROOT=DATA/'table-candidate-reviews'
+TABLE_FRAGMENT_REVIEW_ROOT=DATA/'table-fragment-reviews'
+TABLE_MANUAL_ENTRY_ROOT=DATA/'table-manual-entries'
+TABLE_BINDING_ROOT=DATA/'table-bindings'
+TABLE_CANDIDATE_RENDER_ROOT=DATA/'table-candidate-renders'
 Image.MAX_IMAGE_PIXELS=40_000_000
 image_lock=threading.Lock()
 
@@ -58,7 +82,7 @@ with connect() as c:
     c.execute('CREATE TABLE IF NOT EXISTS projects (id TEXT PRIMARY KEY, name TEXT, revision INTEGER, document TEXT, updated_at TEXT)')
     c.execute('CREATE TABLE IF NOT EXISTS snapshots (project_id TEXT, revision INTEGER, document TEXT, saved_at TEXT, PRIMARY KEY(project_id,revision))')
 
-app=FastAPI(title='TiFigure Lab',version='0.8.1-dev')
+app=FastAPI(title='TiFigure Lab',version='0.9.0-preview')
 deepseek = DeepSeekSession()
 app.add_middleware(TrustedHostMiddleware,allowed_hosts=['127.0.0.1','localhost','testserver'])
 
@@ -175,6 +199,19 @@ def reference_index(ident: str):
     return read_reference(ident)
 
 
+@app.post('/api/references/{ident}/tifm-package')
+def reference_tifm_package(ident: str):
+    read_reference(ident)
+    source = REFERENCES / (ident + '.json')
+    output_root = DATA / 'exports' / f'tifm-standard-{ident[:12]}-{uuid4().hex[:8]}'
+    try:
+        return tifm_export.write_package(source, output_root)
+    except RuntimeError as err:
+        raise HTTPException(422, str(err)) from None
+    except ValueError as err:
+        raise HTTPException(422, str(err)) from None
+
+
 @app.post('/api/peak-candidates')
 def peaks(request: PeakRequest):
     image_meta(request.image_id)
@@ -194,7 +231,7 @@ def region(request: RegionRequest):
 
 @app.get('/api/health')
 def health():
-    return {'name':'TiFigure Lab','version':'0.8.1-dev','storage':str(DATA.resolve()),'project_root':str(ROOT.resolve()),'model_connected':deepseek.status()['configured']}
+    return {'name':'TiFigure Lab','version':'0.9.0-preview','storage':str(DATA.resolve()),'project_root':str(ROOT.resolve()),'model_connected':deepseek.status()['configured']}
 
 
 @app.get('/api/llm/connection')
@@ -377,6 +414,404 @@ def table_batch_image(case_id: str):
     return Response(batch['image_raw'],media_type='image/png')
 
 
+def table_candidate_dataset():
+    try:
+        return table_candidate_review.build(TABLE_CANDIDATE_ROOT,TABLE_CANDIDATE_BASELINE_ROOT)
+    except (ValueError,OSError,KeyError,TypeError) as err:
+        raise HTTPException(422,f'Table candidates unavailable: {err}') from None
+
+
+def table_fragment_dataset():
+    try:
+        return table_candidate_fragments.build(table_candidate_dataset())
+    except (ValueError,OSError,KeyError,TypeError) as err:
+        raise HTTPException(422,f'Table fragments unavailable: {err}') from None
+
+
+@app.get('/api/table-candidates')
+def list_table_candidates():
+    result=table_candidate_review.summary(table_candidate_dataset(),TABLE_CANDIDATE_REVIEW_ROOT)
+    for item in result['items']:
+        try:
+            entry=table_manual_entry.load(TABLE_MANUAL_ENTRY_ROOT,item['table_candidate_id'])
+        except (ValueError,OSError) as err:
+            raise HTTPException(422,f'Manual table entry unavailable: {err}') from None
+        item['manual_entry_status']=entry.get('status') if entry else None
+        item['manual_entry_revision']=entry.get('revision') if entry else None
+    return result
+
+
+@app.get('/api/core/profiles')
+def list_core_profiles():
+    try:
+        registry=core_profiles.load_registry(PROFILE_ROOT)
+    except (ValueError,OSError,json.JSONDecodeError) as err:
+        raise HTTPException(422,f'Profiles unavailable: {err}') from None
+    return {'schema_version':'paper-profile-registry/1','items':[profile.model_dump() for profile in registry.values()]}
+
+
+@app.get('/api/core/profiles/{profile_id}/fields')
+def get_core_profile_fields(profile_id: str):
+    try:
+        profiles=core_profiles.load_registry(PROFILE_ROOT)
+        profile=profiles.get(profile_id)
+        if profile is None:
+            raise ValueError(f'Unknown profile: {profile_id}')
+        relative=profile.contracts.get('field_catalog')
+        if not relative:
+            raise ValueError(f'Profile {profile_id} does not declare a field catalog.')
+        catalog=core_profile_fields.load_catalog(ROOT/relative,profile)
+    except (ValueError,OSError,json.JSONDecodeError) as err:
+        status=404 if str(err).startswith('Unknown profile') else 422
+        raise HTTPException(status,str(err)) from None
+    return catalog.model_dump(mode='json')
+
+
+def _core_figure_project(item):
+    project_id=item.get('project_id')
+    if not project_id:
+        return None
+    try:
+        return get_project(project_id)
+    except HTTPException:
+        return None
+
+
+def _effective_panel_review(item, project):
+    return figure_review.effective(
+        figure_review.current(item), (project or {}).get('revision')
+    )
+
+
+def _core_paper_figure_bundle(ident,kind=None,panel_id=None):
+    if kind not in (None,'graph','xrd'):
+        raise ValueError('Figure kind must be graph or xrd.')
+    if panel_id is not None and not re.fullmatch(r'panel-\d{3}',panel_id):
+        raise ValueError('Invalid panel ID.')
+    try:
+        state=paper_jobs.snapshot(PAPER_JOBS,ident)
+    except ValueError as err:
+        raise HTTPException(404,str(err)) from None
+    if paper_jobs.busy(state):
+        raise HTTPException(409,'Wait for paper extraction to finish before exporting figures.')
+
+    figures=[];warnings=[]
+    if kind in (None,'graph'):
+        graph=state.get('graph_run') or {}
+        panels=graph.get('panels') or []
+        if panel_id is not None:
+            panels=[panel for panel in panels if panel.get('id')==panel_id]
+        for panel in panels:
+            if panel.get('status')!='needs_review':
+                continue
+            try:
+                folder,run,item,result,path=paper_graphs.panel(PAPER_JOBS,ident,panel['id'])
+                artifact=path.joinpath('crop.png').relative_to(folder).as_posix()
+                project=_core_figure_project(item)
+                local_trace=curve_trace.load(path,item)
+                figures.append(core_figure_adapter.build_graph_figure(
+                    job_id=ident,run_id=run['id'],item=item,result=result,artifact=artifact,
+                    project=project,panel_review=_effective_panel_review(item,project),
+                    local_trace=local_trace[1] if local_trace else None))
+            except ValueError as err:
+                if panel_id is not None:
+                    raise HTTPException(422,str(err)) from None
+                warnings.append(f'Graph {panel.get("id")}: {err}')
+
+    if kind in (None,'xrd'):
+        run=(state.get('vision_runs') or {}).get('xrd') or {}
+        panels=run.get('panels') or []
+        if panel_id is not None:
+            panels=[panel for panel in panels if panel.get('id')==panel_id]
+        for panel in panels:
+            if panel.get('status')!='needs_review':
+                continue
+            try:
+                folder,visual_run,item,result,path=paper_vision.panel(
+                    PAPER_JOBS,ident,'xrd',panel['id'])
+                artifact=path.joinpath('crop.png').relative_to(folder).as_posix()
+                project=_core_figure_project(item)
+                local_trace=curve_trace.load(path,item)
+                figures.append(core_figure_adapter.build_xrd_figure(
+                    job_id=ident,run_id=visual_run['id'],item=item,result=result,artifact=artifact,
+                    project=project,panel_review=_effective_panel_review(item,project),
+                    local_trace=local_trace[1] if local_trace else None))
+            except ValueError as err:
+                if panel_id is not None:
+                    raise HTTPException(422,str(err)) from None
+                warnings.append(f'XRD {panel.get("id")}: {err}')
+
+    if panel_id is not None and not figures:
+        raise HTTPException(404,'No reviewable figure panel matches this request.')
+    if not figures:
+        raise HTTPException(404,'No reviewable graph or XRD figures are available.')
+    return core_figure_adapter.build_document_bundle(state,figures,warnings)
+
+
+@app.get('/api/core/paper-jobs/{ident}/figures')
+def get_core_paper_figures(ident: str,kind: str | None=None):
+    try:
+        bundle=_core_paper_figure_bundle(ident,kind)
+    except ValueError as err:
+        raise HTTPException(422,str(err)) from None
+    return bundle.model_dump(mode='json')
+
+
+@app.get('/api/core/paper-jobs/{ident}/figures/export/{format_name}')
+def export_core_paper_figures(ident: str,format_name: str):
+    bundle=_core_paper_figure_bundle(ident)
+    try:
+        raw=core_figure_export.serialize(bundle,format_name)
+        media_type=core_table_export.content_type(format_name)
+    except ValueError as err:
+        raise HTTPException(422,str(err)) from None
+    extension=format_name.casefold().strip()
+    filename=f'paper-{ident[:12]}-figures.{extension}'
+    return Response(raw,media_type=media_type,
+        headers={'Content-Disposition':f'attachment; filename="{filename}"'})
+
+
+@app.get('/api/core/paper-jobs/{ident}/figures/{kind}/{panel_id}')
+def get_core_paper_figure(ident: str,kind: str,panel_id: str):
+    try:
+        bundle=_core_paper_figure_bundle(ident,kind,panel_id)
+    except ValueError as err:
+        raise HTTPException(422,str(err)) from None
+    return {'document':bundle.document.model_dump(mode='json'),
+        'figure':bundle.figures[0].model_dump(mode='json'),'warnings':bundle.warnings}
+
+
+@app.get('/api/core/paper-jobs/{ident}/figures/{kind}/{panel_id}/export/{format_name}')
+def export_core_paper_figure(ident: str,kind: str,panel_id: str,format_name: str):
+    bundle=_core_paper_figure_bundle(ident,kind,panel_id)
+    try:
+        raw=core_figure_export.serialize(bundle,format_name)
+        media_type=core_table_export.content_type(format_name)
+    except ValueError as err:
+        raise HTTPException(422,str(err)) from None
+    extension=format_name.casefold().strip()
+    filename=f'paper-{ident[:12]}-{kind}-{panel_id}.{extension}'
+    return Response(raw,media_type=media_type,
+        headers={'Content-Disposition':f'attachment; filename="{filename}"'})
+
+
+def core_table_parts(table_candidate_id: str):
+    candidate=table_candidate_review.find(table_candidate_dataset(),table_candidate_id)
+    entry=table_manual_entry.load(TABLE_MANUAL_ENTRY_ROOT,table_candidate_id)
+    if not entry:
+        raise HTTPException(404,'No manual table structure is available for export.')
+    if entry['status']!='source_checked_structure':
+        raise HTTPException(409,'Export requires a source-checked table structure. Save a reviewed revision first.')
+    return candidate,entry
+
+
+def core_table_bundle(table_candidate_id: str, profile_id: str | None = None):
+    try:
+        candidate,entry=core_table_parts(table_candidate_id)
+        binding=core_table_binding.load(TABLE_BINDING_ROOT,table_candidate_id)
+        selected_profile_id=profile_id or (binding.get('profile_id') if binding else None)
+        profile=None
+        if selected_profile_id:
+            profiles=core_profiles.load_registry(PROFILE_ROOT)
+            profile=profiles.get(selected_profile_id)
+            if profile is None:
+                raise HTTPException(404,f'Unknown profile: {selected_profile_id}')
+        page_image_url=f'/api/table-candidates/{table_candidate_id}/page-image'
+        if binding:
+            return core_table_binding.build_bundle(
+                candidate,
+                entry,
+                binding,
+                profile=profile,
+                page_image_url=page_image_url,
+            )
+        return core_table_export.build_table_bundle(candidate,entry,profile=profile,page_image_url=page_image_url)
+    except ValueError as err:
+        raise HTTPException(409,str(err)) from None
+
+
+@app.get('/api/core/tables/{table_candidate_id}')
+def get_core_table(table_candidate_id: str, profile: str | None = None):
+    return core_table_bundle(table_candidate_id,profile).model_dump(mode='json')
+
+
+@app.get('/api/core/tables/{table_candidate_id}/export/{format_name}')
+def export_core_table(table_candidate_id: str, format_name: str, profile: str | None = None):
+    bundle=core_table_bundle(table_candidate_id,profile)
+    try:
+        raw=core_table_export.serialize(bundle,format_name)
+        media_type=core_table_export.content_type(format_name)
+    except ValueError as err:
+        raise HTTPException(422,str(err)) from None
+    extension=format_name.casefold().strip()
+    filename=f'{table_candidate_id}.{extension}'
+    return Response(raw,media_type=media_type,headers={'Content-Disposition':f'attachment; filename="{filename}"'})
+
+
+@app.get('/api/core/tables/{table_candidate_id}/binding')
+def get_core_table_binding(table_candidate_id: str):
+    try:
+        candidate,entry=core_table_parts(table_candidate_id)
+        binding=core_table_binding.load(TABLE_BINDING_ROOT,table_candidate_id)
+    except ValueError as err:
+        raise HTTPException(409,str(err)) from None
+    return {
+        'table_candidate_id':table_candidate_id,
+        'comparison_hash':candidate['comparison_hash'],
+        'draft_hash':entry['draft_hash'],
+        'binding':binding,
+    }
+
+
+@app.post('/api/core/tables/{table_candidate_id}/binding')
+def save_core_table_binding(table_candidate_id: str,request: core_table_binding.TableBindingRequest):
+    try:
+        candidate,entry=core_table_parts(table_candidate_id)
+        if request.profile_id:
+            profiles=core_profiles.load_registry(PROFILE_ROOT)
+            if request.profile_id not in profiles:
+                raise HTTPException(404,f'Unknown profile: {request.profile_id}')
+        binding=core_table_binding.record(TABLE_BINDING_ROOT,candidate,entry,request)
+    except HTTPException:
+        raise
+    except ValueError as err:
+        status=409 if any(part in str(err) for part in ('changed','refresh','hash is required','No table binding')) else 422
+        raise HTTPException(status,str(err)) from None
+    return {
+        'table_candidate_id':table_candidate_id,
+        'binding':binding,
+        'record_count':sum(column['role']=='quantity' for column in binding['columns'])*len(binding['rows']),
+    }
+
+
+@app.get('/api/core/tables/{table_candidate_id}/records/export/{format_name}')
+def export_core_records(table_candidate_id: str,format_name: str,profile: str | None = None):
+    bundle=core_table_bundle(table_candidate_id,profile)
+    try:
+        raw=core_records_export.serialize(bundle,format_name)
+        media_type=core_table_export.content_type(format_name)
+    except ValueError as err:
+        raise HTTPException(422,str(err)) from None
+    extension=format_name.casefold().strip()
+    filename=f'{table_candidate_id}-records.{extension}'
+    return Response(raw,media_type=media_type,headers={'Content-Disposition':f'attachment; filename="{filename}"'})
+
+
+@app.get('/api/table-fragments')
+def list_table_fragments():
+    try:
+        dataset=table_fragment_dataset()
+        return table_candidate_fragments.summary(dataset,TABLE_FRAGMENT_REVIEW_ROOT)
+    except (ValueError,OSError,KeyError,TypeError) as err:
+        raise HTTPException(422,f'Table fragments unavailable: {err}') from None
+
+
+@app.get('/api/table-fragments/{group_id}')
+def get_table_fragment(group_id: str):
+    try:
+        group=table_candidate_fragments.find(table_fragment_dataset(),group_id)
+        review=table_candidate_fragments.load_review(TABLE_FRAGMENT_REVIEW_ROOT,group_id)
+    except ValueError as err:
+        raise HTTPException(404,str(err)) from None
+    except OSError as err:
+        raise HTTPException(422,f'Fragment review unavailable: {err}') from None
+    return {**group,'review':review}
+
+
+@app.post('/api/table-fragments/{group_id}/review')
+def review_table_fragment(group_id: str, request: table_candidate_fragments.FragmentReviewRequest):
+    try:
+        group=table_candidate_fragments.find(table_fragment_dataset(),group_id)
+        review=table_candidate_fragments.record(TABLE_FRAGMENT_REVIEW_ROOT,group,request)
+    except ValueError as err:
+        status=409 if 'changed' in str(err) else 422
+        raise HTTPException(status,str(err)) from None
+    return {'group_id':group_id,'review':review}
+
+
+@app.get('/api/table-candidates/{table_candidate_id}')
+def get_table_candidate(table_candidate_id: str):
+    try:
+        candidate=table_candidate_review.find(table_candidate_dataset(),table_candidate_id)
+        review=table_candidate_review.load_review(TABLE_CANDIDATE_REVIEW_ROOT,table_candidate_id)
+        fragment=table_candidate_fragments.candidate_group(table_fragment_dataset(),table_candidate_id)
+        manual_entry=table_manual_entry.load(TABLE_MANUAL_ENTRY_ROOT,table_candidate_id)
+    except ValueError as err:
+        raise HTTPException(404,str(err)) from None
+    except OSError as err:
+        raise HTTPException(422,f'Stored review unavailable: {err}') from None
+    if fragment:
+        fragment={**fragment,'review':table_candidate_fragments.load_review(TABLE_FRAGMENT_REVIEW_ROOT,fragment['group_id'])}
+    return {**candidate,'review':review,'fragment_group':fragment,'manual_entry':manual_entry,'page_image_url':f'/api/table-candidates/{table_candidate_id}/page-image'}
+
+
+@app.get('/api/table-candidates/{table_candidate_id}/page-image')
+def table_candidate_page_image(
+    table_candidate_id: str,
+    page: int | None = None,
+    full: bool = False,
+    cell_row: int | None = None,
+    cell_column: int | None = None,
+):
+    try:
+        candidate=table_candidate_review.find(table_candidate_dataset(),table_candidate_id)
+        if (cell_row is None)!=(cell_column is None):
+            raise ValueError('Cell row and column must be requested together.')
+        cell_bbox=None
+        if cell_row is not None and cell_column is not None:
+            if cell_row<1 or cell_column<1:
+                raise ValueError('Cell row and column must be positive.')
+            entry=table_manual_entry.load(TABLE_MANUAL_ENTRY_ROOT,table_candidate_id)
+            if not entry:
+                raise ValueError('Cell evidence requires a reviewed manual table.')
+            cell_bbox=core_table_binding.resolve_cell_bbox(
+                candidate,entry,cell_row-1,cell_column-1
+            )
+        raw=table_candidate_review.page_png(
+            candidate,
+            PAPER_SOURCE_ROOT,
+            page or candidate['page'],
+            TABLE_CANDIDATE_RENDER_ROOT,
+            full=full,
+            cell_bbox=cell_bbox,
+        )
+    except ValueError as err:
+        raise HTTPException(422,str(err)) from None
+    return Response(raw,media_type='image/png')
+
+
+@app.post('/api/table-candidates/{table_candidate_id}/review')
+def review_table_candidate(table_candidate_id: str, request: table_candidate_review.ReviewRequest):
+    try:
+        candidate=table_candidate_review.find(table_candidate_dataset(),table_candidate_id)
+        review=table_candidate_review.record(TABLE_CANDIDATE_REVIEW_ROOT,candidate,request)
+    except ValueError as err:
+        status=409 if 'changed' in str(err) else 422
+        raise HTTPException(status,str(err)) from None
+    return {'table_candidate_id':table_candidate_id,'review':review}
+
+
+@app.get('/api/table-candidates/{table_candidate_id}/manual-entry')
+def get_table_manual_entry(table_candidate_id: str):
+    try:
+        candidate=table_candidate_review.find(table_candidate_dataset(),table_candidate_id)
+        entry=table_manual_entry.load(TABLE_MANUAL_ENTRY_ROOT,table_candidate_id)
+    except ValueError as err:
+        raise HTTPException(404,str(err)) from None
+    return {'table_candidate_id':table_candidate_id,'comparison_hash':candidate['comparison_hash'],'manual_entry':entry}
+
+
+@app.post('/api/table-candidates/{table_candidate_id}/manual-entry')
+def save_table_manual_entry(table_candidate_id: str, request: table_manual_entry.ManualTableRequest):
+    try:
+        candidate=table_candidate_review.find(table_candidate_dataset(),table_candidate_id)
+        entry=table_manual_entry.record(TABLE_MANUAL_ENTRY_ROOT,candidate,request)
+    except ValueError as err:
+        status=409 if any(part in str(err) for part in ('changed','refresh','hash is required','No manual draft')) else 422
+        raise HTTPException(status,str(err)) from None
+    return {'table_candidate_id':table_candidate_id,'manual_entry':entry}
+
+
 @app.post('/api/table-batches/{case_id}/import')
 def import_table_batch(case_id: str, request: table_batches.BatchImportRequest):
     batch=checked_table_batch(case_id)
@@ -530,9 +965,23 @@ def export_master_copy(project_id: str,request: master_export.MasterCopyRequest)
 PAPER_JOBS=DATA/'paper-jobs'
 
 
+def _paper_workspace_snapshot(project_id):
+    if not project_id:
+        return None
+    try:
+        row=project_row(project_id)
+        return {'revision':row['revision'],'document':json.loads(row['document'])}
+    except (HTTPException,ValueError,TypeError):
+        return None
+
+
+def _paper_job_with_reviews(state):
+    return figure_review.decorate_state(state,_paper_workspace_snapshot)
+
+
 @app.get('/api/paper-jobs')
 def papers_list():
-    return {'items':paper_jobs.list_jobs(PAPER_JOBS)}
+    return {'items':[_paper_job_with_reviews(state) for state in paper_jobs.list_jobs(PAPER_JOBS)]}
 
 
 @app.post('/api/paper-jobs')
@@ -546,7 +995,7 @@ async def papers_create(file: UploadFile, paper: str=Form(...), scope: str=Form(
 
 @app.get('/api/paper-jobs/{ident}')
 def papers_get(ident: str):
-    try:return paper_jobs.snapshot(PAPER_JOBS,ident)
+    try:return _paper_job_with_reviews(paper_jobs.snapshot(PAPER_JOBS,ident))
     except ValueError as err:raise HTTPException(404,str(err)) from None
 
 
@@ -615,6 +1064,93 @@ def papers_reported_mapping_preview(ident: str):
     return JSONResponse(result,headers={'Content-Disposition':f'attachment; filename="pending-fields-{ident}.json"'})
 
 
+@app.post('/api/paper-jobs/{ident}/tifm-package')
+def papers_tifm_package(ident: str):
+    try:
+        state = paper_jobs.snapshot(PAPER_JOBS, ident)
+    except ValueError as err:
+        raise HTTPException(404, str(err)) from None
+    mapping = state.get('reported_mapping')
+    if not mapping:
+        raise HTTPException(422, 'Prepare reported-value mappings before exporting a standard package.')
+    if mapping.get('saved_revision') != state.get('revision'):
+        raise HTTPException(409, 'The mapping is stale. Prepare it again before exporting.')
+    reference_id = mapping.get('reference_id')
+    if not isinstance(reference_id, str):
+        raise HTTPException(422, 'The saved mapping has no linked reference master.')
+    read_reference(reference_id)
+    source = REFERENCES / (reference_id + '.json')
+    output_root = DATA / 'exports' / (
+        f"paper-{ident[:8]}-standard-{uuid4().hex[:8]}"
+    )
+    try:
+        return tifm_export.write_package(
+            source,
+            output_root,
+            context={
+                'paper_job_id': ident,
+                'paper_job_revision': state.get('revision'),
+                'mapping_saved_revision': mapping.get('saved_revision'),
+                'reference_id': reference_id,
+                'pending_candidates_applied': False,
+                'notice': (
+                    'Exports the linked reference master only. Pending paper-job '
+                    'candidates and mapping suggestions are not applied.'
+                ),
+            },
+        )
+    except RuntimeError as err:
+        raise HTTPException(422, str(err)) from None
+    except ValueError as err:
+        raise HTTPException(422, str(err)) from None
+
+
+@app.post('/api/paper-jobs/{ident}/draft-package')
+def papers_draft_package(ident: str):
+    try:
+        state = paper_jobs.snapshot(PAPER_JOBS, ident)
+    except ValueError as err:
+        raise HTTPException(404, str(err)) from None
+    if paper_jobs.busy(state):
+        raise HTTPException(409, 'Wait for the paper job to finish before exporting a draft.')
+    if not state.get('records'):
+        raise HTTPException(422, 'No reviewed or pending candidate records are available.')
+    try:
+        draft, diagnostics = paper_draft.build_draft_master(state)
+    except ValueError as err:
+        raise HTTPException(422, str(err)) from None
+    output_root = DATA / 'exports' / (
+        f"paper-{ident[:8]}-draft-{uuid4().hex[:8]}"
+    )
+    try:
+        result = tifm_export.write_generated_package(
+            draft,
+            output_root,
+            source_master=f"paper-job-draft:{ident}",
+            context={
+                'paper_job_id': ident,
+                'paper_job_revision': state.get('revision'),
+                'draft_master': True,
+                'final_master': False,
+                'training_ready': False,
+                'notice': (
+                    'Candidate values remain draft records. They are not a final '
+                    'master or training dataset.'
+                ),
+            },
+        )
+        result['draft_diagnostics'] = {
+            'conflicts': len(diagnostics['conflicts']),
+            'type_mismatches': len(diagnostics['type_mismatches']),
+            'unknown_top_level_fields': diagnostics['unknown_top_level_fields'],
+        }
+        return result
+    except RuntimeError as err:
+        raise HTTPException(422, str(err)) from None
+    except ValueError as err:
+        raise HTTPException(422, str(err)) from None
+
+
 @app.get('/api/paper-jobs/{ident}/archive')
 def papers_archive(ident: str):
     try:
@@ -639,9 +1175,77 @@ def papers_archive(ident: str):
                 if reference_id:
                     read_reference(reference_id)
                     extras[f'references/{reference_id}.json']=(REFERENCES/(reference_id+'.json')).read_bytes()
+        figure_status={'schema_version':'figure-archive-status/1','training_ready':False,
+            'paper_job_revision':state['revision'],'status':'unavailable','warnings':[]}
+        try:
+            figures=_core_paper_figure_bundle(ident)
+            extras['structured/figures.json']=core_figure_export.serialize(figures,'json')
+            extras['structured/figures.csv']=core_figure_export.serialize(figures,'csv')
+            figure_status.update(status='included',figure_count=len(figures.figures),warnings=figures.warnings)
+        except HTTPException as err:
+            if err.status_code!=404:raise
+            figure_status['warnings']=[str(err.detail)]
+        extras['structured/figure-status.json']=json.dumps(figure_status,ensure_ascii=False,allow_nan=False).encode()
         raw=paper_jobs.bundle(PAPER_JOBS,ident,extras)
     except ValueError as err:raise HTTPException(409,str(err)) from None
     return Response(raw,media_type='application/zip',headers={'Content-Disposition':f'attachment; filename="paper-job-{ident}.zip"'})
+
+
+def _core_table_export_snapshot(table_id):
+    # Capture matching result and histories while edits are excluded.
+    with table_manual_entry.LOCK, core_table_binding.LOCK:
+        bundle=core_table_bundle(table_id)
+        structure_path=TABLE_MANUAL_ENTRY_ROOT/f'{table_id}.json'
+        binding_path=TABLE_BINDING_ROOT/f'{table_id}.json'
+        evidence={'structure_history':json.loads(structure_path.read_text('utf-8')),
+            'binding_history':json.loads(binding_path.read_text('utf-8')) if binding_path.is_file() else None}
+        return bundle,evidence
+
+
+@app.get('/api/paper-jobs/{ident}/unified-package')
+def papers_unified_package(ident: str):
+    with paper_jobs.LOCK:
+        try:
+            state=paper_jobs.snapshot(PAPER_JOBS,ident)
+            if paper_jobs.busy(state):raise ValueError('Wait for extraction to finish before exporting.')
+            source=paper_jobs.job_path(PAPER_JOBS,ident)/'source.pdf'
+            if paper_jobs.digest(source.read_bytes())!=state['pdf_sha256']:
+                raise ValueError('Archived PDF changed; cannot associate evidence.')
+            warnings=[];tables=[];included=[];omitted=[];figures=None;table_evidence={}
+            try:figures=_core_paper_figure_bundle(ident)
+            except HTTPException as err:
+                if err.status_code!=404:raise
+                warnings.append('No reviewable graph or XRD resources are available.')
+            try:candidates=table_candidate_dataset().get('candidates',[])
+            except HTTPException:
+                candidates=[];warnings.append('Table candidate registry unavailable; table coverage is unknown.')
+            hashes={}
+            for candidate in candidates:
+                table_id=candidate['table_candidate_id']
+                pdf=Path(candidate.get('pdf') or '').resolve()
+                if not pdf.is_relative_to(PAPER_SOURCE_ROOT.resolve()) or not pdf.is_file():
+                    omitted.append({'table_id':table_id,'status':'source_unverified'});continue
+                if pdf not in hashes:hashes[pdf]=paper_jobs.digest(pdf.read_bytes())
+                if hashes[pdf]!=state['pdf_sha256']:continue
+                try:
+                    table,evidence=_core_table_export_snapshot(table_id)
+                except HTTPException as err:
+                    if err.status_code not in (404,409,422):raise
+                    omitted.append({'table_id':table_id,'status':'not_exportable','reason':str(err.detail)});continue
+                table.document.source_sha256=state['pdf_sha256']
+                table_evidence[table_id]={'candidate':candidate,**evidence}
+                tables.append(table);included.append({'table_id':table_id,'record_count':len(table.records),
+                    'profile_id':table.profile_id,'profile_version':table.profile_version})
+            bundle=core_paper_bundle.assemble(state,figures,tables,warnings)
+            coverage={'included_tables':included,'omitted_tables':omitted,
+                'reported_records':len(state.get('records',[])),'figure_count':len(bundle.figures),
+                'table_association':'Exact PDF SHA256; no label-only association',
+                'table_scope':'Registered source-checked tables only; not all tables in the paper'}
+            archive=papers_archive(ident).body
+            raw=core_paper_bundle.package(bundle,state,archive,coverage,table_evidence)
+        except (ValueError,OSError) as err:raise HTTPException(409,str(err)) from None
+    return Response(raw,media_type='application/zip',headers={
+        'Content-Disposition':f'attachment; filename="paper-{ident}-unified.zip"'})
 
 
 @app.post('/api/paper-jobs/{ident}/vision/run')
@@ -673,7 +1277,7 @@ def papers_vision_open(ident: str,kind: str,panel_id: str):
                 f'Paper job {ident}; visual run {run["id"]}; {result["selection"]["locator"]}; page {item["page"]}. Unreviewed LLM proposals with local tools; full evidence in archive.')
             save_project(project_id,SaveRequest(expected_revision=0,document=doc))
         item['project_id']=project_id;paper_vision.update(folder,run)
-        return dict(project_id=project_id,reused=exists,job=paper_jobs.snapshot(PAPER_JOBS,ident))
+        return dict(project_id=project_id,reused=exists,job=_paper_job_with_reviews(paper_jobs.snapshot(PAPER_JOBS,ident)))
 
 
 @app.post('/api/paper-jobs/{ident}/vision/{kind}/{panel_id}/open-source')
@@ -698,7 +1302,7 @@ def papers_vision_source(ident: str,kind: str,panel_id: str):
                 source=f'Paper job {ident}; visual run {run["id"]}; page {item["page"]}; {item["locator"]}. Manual fallback: no model calibration or measurements adopted.'[:2000])
             save_project(project_id,SaveRequest(expected_revision=0,document=doc))
         item['fallback_project_id']=project_id;paper_vision.update(folder,run)
-        return dict(project_id=project_id,reused=exists,job=paper_jobs.snapshot(PAPER_JOBS,ident))
+        return dict(project_id=project_id,reused=exists,job=_paper_job_with_reviews(paper_jobs.snapshot(PAPER_JOBS,ident)))
 
 
 from .micro_candidates import RegionSelection,selection_document
@@ -756,7 +1360,7 @@ def papers_select_regions(ident: str,panel_id: str,request: RegionSelection):
             if project_id not in item['region_project_ids']:item['region_project_ids'].append(project_id)
             paper_jobs.write_json(path/('selection-'+identity+'.json'),dict(candidate_ids=selected,candidates_sha256=paper_jobs.digest(candidate_raw),project_id=project_id,scale_adopted=False))
             paper_vision.update(folder,run)
-            return dict(project_id=project_id,reused=exists,job=paper_jobs.snapshot(PAPER_JOBS,ident))
+            return dict(project_id=project_id,reused=exists,job=_paper_job_with_reviews(paper_jobs.snapshot(PAPER_JOBS,ident)))
         except (ValueError,FileNotFoundError) as err:raise HTTPException(409,str(err)) from None
 
 
@@ -774,14 +1378,120 @@ async def papers_vision_remeasure(ident: str,kind: str,panel_id: str,request: pa
 
 @app.post('/api/paper-jobs/{ident}/vision/micrograph/{panel_id}/recompute')
 def papers_micro_recompute(ident: str,panel_id: str,request: paper_vision.Retry):
-    try:return paper_vision.recompute_xrd(PAPER_JOBS,ident,panel_id,request,'micrograph')
+    try:return _paper_job_with_reviews(paper_vision.recompute_xrd(PAPER_JOBS,ident,panel_id,request,'micrograph'))
     except (ValueError,FileNotFoundError) as err:raise HTTPException(409,str(err)) from None
 
 
 @app.post('/api/paper-jobs/{ident}/vision/xrd/{panel_id}/recompute')
 def papers_xrd_recompute(ident: str,panel_id: str,request: paper_vision.Retry):
-    try:return paper_vision.recompute_xrd(PAPER_JOBS,ident,panel_id,request)
+    try:return _paper_job_with_reviews(paper_vision.recompute_xrd(PAPER_JOBS,ident,panel_id,request))
     except ValueError as err:raise HTTPException(409,str(err)) from None
+
+
+@app.post('/api/paper-jobs/{ident}/figures/{kind}/{panel_id}/review')
+def papers_figure_review(ident: str,kind: str,panel_id: str,request: figure_review.ReviewUpdate):
+    if kind not in ('graph','xrd'):
+        raise HTTPException(422,'Panel review supports graph and XRD only.')
+    with paper_jobs.LOCK:
+        try:
+            state=paper_jobs.snapshot(PAPER_JOBS,ident)
+            if state['revision']!=request.expected_job_revision:
+                raise ValueError('Paper job changed. Refresh before recording the panel review.')
+            if paper_jobs.busy(state):
+                raise ValueError('Wait for the paper job to finish before recording the panel review.')
+            if kind=='graph':
+                folder,run,item,result,path=paper_graphs.panel(PAPER_JOBS,ident,panel_id)
+            else:
+                folder,run,item,result,path=paper_vision.panel(PAPER_JOBS,ident,'xrd',panel_id)
+            project_id=item.get('project_id')
+            if not project_id:
+                raise ValueError('Open the panel review workspace before recording an approval.')
+            project=_paper_workspace_snapshot(project_id)
+            if not project or project['revision']!=request.workspace_revision:
+                raise ValueError('Workspace changed. Reopen or refresh it before recording the panel review.')
+            review=figure_review.record(path,kind,panel_id,result,project,request)
+            item['review']=review
+            if kind=='graph':paper_graphs.update(folder,run)
+            else:paper_vision.update(folder,run)
+            return _paper_job_with_reviews(paper_jobs.snapshot(PAPER_JOBS,ident))
+        except (ValueError,FileNotFoundError) as err:
+            raise HTTPException(409,str(err)) from None
+
+
+@app.get('/api/paper-jobs/{ident}/figures/{kind}/{panel_id}/trace')
+def papers_curve_trace_get(ident: str,kind: str,panel_id: str):
+    if kind not in ('graph','xrd'):
+        raise HTTPException(422,'Local tracing supports graph and XRD panels only.')
+    try:
+        if kind=='graph':
+            folder,run,item,result,path=paper_graphs.panel(PAPER_JOBS,ident,panel_id)
+        else:
+            folder,run,item,result,path=paper_vision.panel(PAPER_JOBS,ident,'xrd',panel_id)
+        loaded=curve_trace.load(path,item)
+        if not loaded:
+            raise HTTPException(404,'No local trace has been archived for this panel.')
+        return loaded[1]
+    except HTTPException:
+        raise
+    except (ValueError,FileNotFoundError) as err:
+        raise HTTPException(409,str(err)) from None
+
+
+@app.post('/api/paper-jobs/{ident}/figures/{kind}/{panel_id}/trace')
+def papers_curve_trace_run(ident: str,kind: str,panel_id: str,request: curve_trace.TraceSettings):
+    if kind not in ('graph','xrd'):
+        raise HTTPException(422,'Local tracing supports graph and XRD panels only.')
+    with paper_jobs.LOCK:
+        try:
+            state=paper_jobs.snapshot(PAPER_JOBS,ident)
+            if state['revision']!=request.expected_job_revision:
+                raise ValueError('Paper job changed. Refresh before running a local trace.')
+            if paper_jobs.busy(state):
+                raise ValueError('Wait for the paper job to finish before local tracing.')
+            if kind=='graph':
+                folder,run,item,result,path=paper_graphs.panel(PAPER_JOBS,ident,panel_id)
+            else:
+                folder,run,item,result,path=paper_vision.panel(PAPER_JOBS,ident,'xrd',panel_id)
+            curve_trace.execute(path,folder,item,result,request)
+            if kind=='graph':paper_graphs.update(folder,run)
+            else:paper_vision.update(folder,run)
+            return _paper_job_with_reviews(paper_jobs.snapshot(PAPER_JOBS,ident))
+        except (ValueError,FileNotFoundError) as err:
+            raise HTTPException(409,str(err)) from None
+
+
+@app.post('/api/paper-jobs/{ident}/figures/{kind}/{panel_id}/trace/{trace_id}/review')
+def papers_curve_trace_review(ident: str,kind: str,panel_id: str,trace_id: str,request: curve_trace.TraceReviewUpdate):
+    if kind not in ('graph','xrd'):
+        raise HTTPException(422,'Local trace review supports graph and XRD panels only.')
+    with paper_jobs.LOCK:
+        try:
+            state=paper_jobs.snapshot(PAPER_JOBS,ident)
+            if state['revision']!=request.expected_job_revision:
+                raise ValueError('Paper job changed. Refresh before recording the trace review.')
+            if paper_jobs.busy(state):
+                raise ValueError('Wait for the paper job to finish before recording the trace review.')
+            if kind=='graph':
+                folder,run,item,result,path=paper_graphs.panel(PAPER_JOBS,ident,panel_id)
+            else:
+                folder,run,item,result,path=paper_vision.panel(PAPER_JOBS,ident,'xrd',panel_id)
+            loaded=curve_trace.load(path,item)
+            if not loaded:
+                raise ValueError('Run the local trace before recording its review.')
+            trace_path,payload=loaded
+            curve_trace.review_trace(payload,trace_id,request)
+            curve_trace.write(trace_path.parent,payload)
+            previous=item.get('curve_trace') or {}
+            item['curve_trace']=curve_trace.summary(
+                payload,
+                overlay=previous.get('overlay'),
+                crop=previous.get('crop'),
+            )
+            if kind=='graph':paper_graphs.update(folder,run)
+            else:paper_vision.update(folder,run)
+            return _paper_job_with_reviews(paper_jobs.snapshot(PAPER_JOBS,ident))
+        except (ValueError,FileNotFoundError) as err:
+            raise HTTPException(409,str(err)) from None
 
 
 @app.post('/api/paper-jobs/{ident}/graphs/run')
@@ -815,7 +1525,7 @@ def papers_graph_open(ident: str,panel_id: str):
                 # A concurrent open may already have created the project; never overwrite it.
                 get_project(project_id)
         item['project_id']=project_id;paper_graphs.update(folder,graph)
-        return dict(project_id=project_id,reused=exists,job=paper_jobs.snapshot(PAPER_JOBS,ident))
+        return dict(project_id=project_id,reused=exists,job=_paper_job_with_reviews(paper_jobs.snapshot(PAPER_JOBS,ident)))
 
 
 @app.post('/api/paper-jobs/{ident}/graphs/{panel_id}/mapping')
@@ -843,7 +1553,7 @@ def papers_graph_mapping(ident: str,panel_id: str,request: graph_mapping.Mapping
             proposal.update(project_id=item['project_id'],source_revision=request.expected_revision,saved_revision=saved['revision'],source_finding_hashes=hashes)
             paper_jobs.write_json(path/'mapping.json',proposal)
             item['mapping']=proposal;paper_graphs.update(folder,graph)
-            return dict(job=paper_jobs.snapshot(PAPER_JOBS,ident),proposal=proposal,project_id=item['project_id'],saved=True)
+            return dict(job=_paper_job_with_reviews(paper_jobs.snapshot(PAPER_JOBS,ident)),proposal=proposal,project_id=item['project_id'],saved=True)
         except ValueError as e:raise HTTPException(422,str(e)) from None
 
 
@@ -852,7 +1562,7 @@ async def papers_refine(ident:str,panel_id:str):
     if not deepseek.status()['configured']:raise HTTPException(422,'Configure an API key first.')
     async def send(body):
         async with deepseek.lock:return await deepseek.send(body)
-    try:return await graph_refine.execute(PAPER_JOBS,ident,panel_id,send)
+    try:return _paper_job_with_reviews(await graph_refine.execute(PAPER_JOBS,ident,panel_id,send))
     except (ValueError,FileNotFoundError) as e:raise HTTPException(422,str(e)) from None
 
 

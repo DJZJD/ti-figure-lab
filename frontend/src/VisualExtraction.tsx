@@ -1,16 +1,19 @@
 import React,{useState} from 'react';
+import {FigureReviewControls,PanelReview,ReviewProgress} from './FigureReview';
+import {CurveTraceControls,CurveTraceSummary} from './CurveTrace';
 
-type Panel={candidate_overlay?:string;region_candidates?:{candidates:{id:string;area_px2:number}[]};local_recompute?:{status:string;error?:string};remeasure?:{status:string;error?:string};id:string;page:number;locator:string;status:string;error?:string;crop?:string;overlay?:string;project_id?:string;result?:{calibration_check?:{image_first_candidates?:{id:string;x:number;y:number;two_theta_deg:number}[]};measurements:{id:string;values:Record<string,number>;units:Record<string,string>}[];provenance:{id:string;method:string;warnings:string[]}[];warnings:string[];deferred:{id:string;reason:string}[]}};
+type Panel={candidate_overlay?:string;region_candidates?:{candidates:{id:string;area_px2:number}[]};local_recompute?:{status:string;error?:string};remeasure?:{status:string;error?:string};id:string;page:number;locator:string;status:string;error?:string;crop?:string;overlay?:string;project_id?:string;curve_trace?:CurveTraceSummary;review?:PanelReview;review_progress?:ReviewProgress;result?:{calibration_check?:{image_first_candidates?:{id:string;x:number;y:number;two_theta_deg:number}[]};measurements:{id:string;values:Record<string,number>;units:Record<string,string>;peak?:{intensity_value:number|null;intensity_unit:string;intensity_basis:string;intensity_status:string;fwhm_value:number|null;fwhm_unit:string;fwhm_status:string;source_method:string;confidence:string;confidence_note:string}}[];provenance:{id:string;method:string;warnings:string[]}[];warnings:string[];deferred:{id:string;reason:string}[]}};
 
 export type VisualRun={id:string;kind:string;status:string;calls_attempted:number;max_calls:number;panels:Panel[];deferred:string[];error?:string};
 
 type VisualJob={id:string;revision:number;status:string;vision_runs?:Record<string,VisualRun>;graph_run?:{status:string}};
 
-const objectives={micrograph:'Find one clear micrograph with a readable scale bar. Propose individual visible object regions, their sample context and identity evidence. Exclude inset scales, labels and overlapping objects. Do not infer phase identity from brightness alone.',xrd:'Find one XRD panel. Identify each trace from this paper’s legend and context, including stacked traces. Propose visible 2-theta peak positions with curve/sample labels. Defer overlaps or unclear peaks; do not measure arbitrary vertical offsets.'};
+const xrdObjective='Find one XRD panel. Identify each trace from this paper’s legend and context, including stacked traces. Propose visible 2-theta peak positions with curve/sample labels. Defer overlaps or unclear peaks; do not measure arbitrary vertical offsets.';
 
 export function VisualExtraction<T extends VisualJob>({job,onChanged,onOpen}:{job:T;onChanged:(j:T)=>void;onOpen:(id:string)=>Promise<void>}){
 
-  const [kind,setKind]=useState<'micrograph'|'xrd'>('micrograph'),[objective,setObjective]=useState(objectives.micrograph),[limit,setLimit]=useState(1);
+  const kind:'xrd'='xrd';
+  const [objective,setObjective]=useState(xrdObjective),[limit,setLimit]=useState(1);
 
   const [consent,setConsent]=useState(false),[busy,setBusy]=useState(false),[error,setError]=useState('');
 
@@ -21,31 +24,20 @@ export function VisualExtraction<T extends VisualJob>({job,onChanged,onOpen}:{jo
 
   async function act(fn:()=>Promise<void>){setBusy(true);setError('');try{await fn();}catch(e){setError((e as Error).message);}finally{setBusy(false);}}
 
-  return <section className="paper-graph-section"><h3>Automatic micrograph / XRD extraction · Experimental</h3>
+  return <section className="paper-graph-section"><div className="paper-task-card-head"><div><span className="eyebrow">X-RAY DIFFRACTION</span><h3>XRD peak extraction</h3><p>Read 2-theta peak positions from a selected XRD panel and send proposals to review.</p></div><details className="extraction-limits"><summary>Scope</summary><p>Peak positions are extracted locally. Intensity and FWHM remain not reported unless a reviewer enters a reported or reliably read value. Phase identity, crystallite size and phase fraction are not certified.</p></details></div>
 
-    <p>LLM selects panels, calibration and objects or peaks. Local tools propose gray-region contours or nearby apex positions and calculate values. Every result opens in the editable review workspace. No model training.</p>
+    {!job.vision_runs?.[kind]&&<fieldset disabled={busy||running}>
+      <details className="extraction-settings"><summary>Extraction settings</summary><label>Visual extraction objective<textarea rows={3} value={objective} maxLength={1500} onChange={e=>{setObjective(e.target.value);setConsent(false);}}/></label>
+      <label>Panel limit<select value={limit} onChange={e=>{setLimit(Number(e.target.value));setConsent(false);}}>{[1,2,3].map(n=><option key={n} value={n}>{n}</option>)}</select></label>
+      <p>Up to {1+3*limit} model calls, no retries. The paper text and selected images are transmitted. Token limits are not a price cap.</p></details>
+      <div className="paper-primary-action"><button className="primary" disabled={!consent||objective.trim().length<5} onClick={()=>void act(async()=>{onChanged(await post<T>('/run',{expected_revision:job.revision,kind,objective,max_panels:limit,bind_candidates:true}));setConsent(false);})}>Run XRD extraction</button><label className="check"><input type="checkbox" checked={consent} onChange={e=>setConsent(e.target.checked)}/>Send the paper text and selected images to DeepSeek.</label></div>
+    </fieldset>}
 
-    <fieldset disabled={busy||running}><label>Visual task<select value={kind} onChange={e=>{const k=e.target.value as typeof kind;setKind(k);setObjective(objectives[k]);setConsent(false);}}><option value="micrograph">Micrograph regions and areas</option><option value="xrd">XRD peak positions</option></select></label>
-
-      {!job.vision_runs?.[kind]&&<><label>Visual extraction objective<textarea rows={3} value={objective} maxLength={1500} onChange={e=>{setObjective(e.target.value);setConsent(false);}}/></label>
-
-      <label>Visual panel limit<select value={limit} onChange={e=>{setLimit(Number(e.target.value));setConsent(false);}}>{[1,2,3].map(n=><option key={n} value={n}>{n}</option>)}</select></label>
-
-      <p>Up to {1+(kind==='xrd'?3:2)*limit} DeepSeek calls, at most 8192 output tokens each, no automatic retries. Sends full native text, then selected page images and crops. This is not a total cost cap.</p>
-
-      <label className="check"><input type="checkbox" checked={consent} onChange={e=>setConsent(e.target.checked)}/>Send this paper's text and selected images to DeepSeek for this visual run.</label>
-
-      <button disabled={!consent||objective.trim().length<5} onClick={()=>void act(async()=>{onChanged(await post<T>('/run',{expected_revision:job.revision,kind,objective,max_panels:limit}));setConsent(false);})}>Run automatic {kind==='xrd'?'XRD':'micrograph'} extraction</button></>}
-
-    </fieldset>
-
-    <p className="hint">Model outlines and unsnapped peaks remain explicit model proposals. Region area is 2D, not phase fraction or population grain size. XRD extracts positions only, not intensity, phase identification or crystallite size. Missing source detail cannot be recovered.</p>
-
-    {Object.values(job.vision_runs||{}).map(run=><div key={run.id}><h4>{run.kind} · {run.status}</h4><p>{run.calls_attempted} / {run.max_calls} calls attempted. Keep the local server running.</p>
+    {Object.values(job.vision_runs||{}).map(run=><div key={run.id}><div className="extraction-status"><strong>{run.kind} · {run.status}</strong><span>{run.calls_attempted}/{run.max_calls} calls</span><small>Keep the local server running while this task is active.</small></div>
 
       {run.error&&<p className="warning-text">{run.error}</p>}
 
-      {run.panels.map(p=><div className="paper-candidate" key={p.id}><h4>p.{p.page} · {p.locator} · {p.status}</h4>{p.error&&<p className="warning-text">{p.error}</p>}
+      {run.panels.map(p=><div className="paper-candidate" key={p.id}><h4>p.{p.page} · {p.locator} · {p.status} · panel {p.review?.status?.replaceAll('_',' ')||'unreviewed'}</h4>{p.error&&<p className="warning-text">{p.error}</p>}
 
         <button disabled={busy||running} onClick={()=>void act(async()=>{const r=await post<{job:T;project_id:string}>(`/${run.kind}/${p.id}/open-source`,{});onChanged(r.job);await onOpen(r.project_id);})}>Open archived crop for manual fallback</button>
 
@@ -63,7 +55,13 @@ export function VisualExtraction<T extends VisualJob>({job,onChanged,onOpen}:{jo
 
           <p>Blue: calibration · Red: proposed geometry. Check the source and every curve/object identity.</p>
 
-          <table><thead><tr><th>Object / peak</th><th>Local result</th><th>Geometry source</th></tr></thead><tbody>{p.result.measurements.map(m=><tr key={m.id}><td>{m.id}</td><td>{Object.entries(m.values).map(([k,v])=>`${k}: ${Number(v.toPrecision(5))} ${m.units[k]||''}`).join(' · ')}</td><td>{p.result!.provenance.find(v=>v.id===m.id)?.method}</td></tr>)}</tbody></table>
+          <FigureReviewControls<T> jobId={job.id} jobRevision={job.revision} kind="xrd" panelId={p.id} projectId={p.project_id} review={p.review} progress={p.review_progress} axesTotal={1} curveTotal={p.review_progress?.curves_total??0} pointTotal={p.result.measurements.length} disabled={busy||running} onSaved={onChanged}/>
+
+          {run.kind==='xrd'&&<CurveTraceControls<T> jobId={job.id} kind="xrd" panelId={p.id} jobRevision={job.revision} trace={p.curve_trace} disabled={busy||running} onChanged={onChanged}/>}
+
+          <details className="extraction-data"><summary>Peak table ({p.result.measurements.length})</summary><table><thead><tr><th>Peak</th><th>2θ</th><th>Intensity</th><th>FWHM</th><th>Source / confidence</th></tr></thead><tbody>{p.result.measurements.map(m=><tr key={m.id}><td>{m.id}</td><td>{m.values.x==null?'Not reported':`${Number(m.values.x.toPrecision(6))} ${m.units.x||''}`}</td><td>{m.peak?.intensity_value==null?'Not reported':`${m.peak.intensity_value} ${m.peak.intensity_unit||''} · ${m.peak.intensity_basis}`}</td><td>{m.peak?.fwhm_value==null?'Not reported':`${m.peak.fwhm_value} ${m.peak.fwhm_unit||''}`}</td><td>{m.peak?`${m.peak.source_method} · ${m.peak.confidence}`:p.result!.provenance.find(v=>v.id===m.id)?.method}</td></tr>)}</tbody></table>
+
+          {run.kind==='xrd'&&<div className="manual-exports" aria-label="Core XRD sequence exports"><span>Export</span>{[['json','JSON'],['csv','CSV'],['md','Markdown'],['txt','TXT']].map(([format,label])=><a className="manual-export-link" download={`paper-${job.id.slice(0,12)}-xrd-${p.id}.${format}`} href={`/api/core/paper-jobs/${job.id}/figures/xrd/${p.id}/export/${format}`} key={format}>{label}</a>)}</div>}</details>
 
           <details><summary>Warnings and deferred objects</summary>{p.result.warnings.map((s,i)=><p key={i}>{s}</p>)}{p.result.provenance.map(v=><p key={v.id}>{v.id}: {v.warnings.join(' ')}</p>)}{p.result.deferred.map(d=><p key={d.id}>{d.id}: {d.reason}</p>)}</details>
 

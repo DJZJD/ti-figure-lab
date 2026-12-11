@@ -200,6 +200,39 @@ def test_local_ticks_correct_positions_without_fitting_values(size):
     axis,check=vt.x_calibration(a,b,size,size)
     assert check['pixel_residual']<2 and audit['frame_pixels'][3]>.85*size
 
+
+def test_local_ticks_support_marks_below_axis():
+    from backend.xrd_pixels import refine_axis
+    size=1000
+    im=Image.new('RGB',(size,size),'white')
+    draw=ImageDraw.Draw(im)
+    draw.rectangle((size*.1,size*.1,size*.9,size*.8),outline='black',width=2)
+    for fraction in [.3,.5,.7]:
+        draw.line(
+            (size*fraction,size*.8,size*fraction,size*.82),
+            fill='black',
+            width=2,
+        )
+    response=vt.XRD.model_validate(xrd())
+    response.plot_bounds.left=100
+    response.plot_bounds.top=100
+    response.plot_bounds.right=900
+    response.plot_bounds.bottom=800
+    response.x_axis.ticks[0].x=285
+    response.x_axis.ticks[0].y=800
+    response.x_axis.ticks[1].x=505
+    response.x_axis.ticks[1].y=800
+    response.x_axis.ticks[2].x=725
+    response.x_axis.ticks[2].y=800
+    corrected,bounds,audit=refine_axis(
+        im,response.x_axis,response.plot_bounds
+    )
+    assert audit['tick_side']=='below'
+    assert corrected.ticks[0].x==pytest.approx(300,abs=.5)
+    assert corrected.ticks[1].x==pytest.approx(500,abs=.5)
+    assert corrected.ticks[2].x==pytest.approx(700,abs=.5)
+    assert bounds.bottom==800
+
 def test_image_first_binding_stage_preserves_pixels_and_archives(setup):
     s=pj.create(setup,b'%PDF-fixture','fixture.pdf','TEST','# rules')
     pv.begin(setup,s['id'],pv.Run(kind='xrd',expected_revision=1,objective='Bind candidates'), '# rules')

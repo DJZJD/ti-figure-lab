@@ -1,0 +1,443 @@
+{
+  "schema": "tifigure-tifm-canonical-contract/1",
+  "version": "1.0.0",
+  "source_contract": "TiFM_master_self_contained_v0.1",
+  "description": "Stable superset field contract for paper-level TiFM masters. Legacy aliases are import-only and are not emitted in canonical output.",
+  "missing_value_policy": {
+    "scalar": null,
+    "array": [],
+    "object": {},
+    "forbidden_literal": "none",
+    "allowed_statuses": [
+      "not_reported",
+      "not_applicable",
+      "not_measured",
+      "deferred",
+      "extraction_failed",
+      "unknown"
+    ]
+  },
+  "aliases": {
+    "paper_info": "paper_metadata",
+    "bibliographic_metadata": "paper_metadata",
+    "alloy_system": "material_system",
+    "composition": "composition_records",
+    "round": "processing_stage",
+    "round_stage": "processing_stage",
+    "modality_status": "characterization_modality_status"
+  },
+  "fields": [
+    {
+      "name": "schema_version",
+      "type": "string",
+      "default": "TiFM_master_self_contained_v0.1"
+    },
+    {
+      "name": "paper_id",
+      "type": "string",
+      "default": null
+    },
+    {
+      "name": "paper_short_id",
+      "type": "string",
+      "default": null
+    },
+    {
+      "name": "paper_metadata",
+      "type": "object",
+      "default": {}
+    },
+    {
+      "name": "master_role",
+      "type": "object",
+      "default": {}
+    },
+    {
+      "name": "source_modules",
+      "type": "object",
+      "default": {}
+    },
+    {
+      "name": "characterization_modality_status",
+      "type": "object",
+      "default": {}
+    },
+    {
+      "name": "material_system",
+      "type": "object",
+      "default": {}
+    },
+    {
+      "name": "composition_records",
+      "type": "array",
+      "default": []
+    },
+    {
+      "name": "mechanical_tests",
+      "type": "array",
+      "default": []
+    },
+    {
+      "name": "property_source_type_definitions",
+      "type": "object",
+      "default": {}
+    },
+    {
+      "name": "samples",
+      "type": "array",
+      "default": []
+    },
+    {
+      "name": "deferred_or_out_of_scope_items",
+      "type": ["array", "object"],
+      "default": []
+    },
+    {
+      "name": "mechanism_knowledge_graph",
+      "type": "object",
+      "default": {}
+    },
+    {
+      "name": "recommended_task_specific_jsonl_derivations",
+      "type": "array",
+      "default": []
+    },
+    {
+      "name": "validation",
+      "type": "object",
+      "default": {}
+    },
+    {
+      "name": "image_records",
+      "type": "array",
+      "default": []
+    },
+    {
+      "name": "scale_calibration_records",
+      "type": "array",
+      "default": []
+    },
+    {
+      "name": "microstructure_observation_records",
+      "type": "array",
+      "default": []
+    },
+    {
+      "name": "sample_microstructure_alignment_records",
+      "type": "array",
+      "default": []
+    },
+    {
+      "name": "sample_property_value_records",
+      "type": "array",
+      "default": []
+    },
+    {
+      "name": "microstructure_quantification_records",
+      "type": "array",
+      "default": []
+    },
+    {
+      "name": "sample_data_coverage_records",
+      "type": "array",
+      "default": []
+    },
+    {
+      "name": "xrd_records",
+      "type": "array",
+      "default": []
+    },
+    {
+      "name": "xrd_status",
+      "type": "object",
+      "default": {}
+    },
+    {
+      "name": "ebsd_records",
+      "type": "array",
+      "default": []
+    },
+    {
+      "name": "eds_records",
+      "type": "array",
+      "default": []
+    },
+    {
+      "name": "microstructure_quantification_status",
+      "type": "object",
+      "default": {}
+    },
+    {
+      "name": "reported_beta_transus",
+      "type": "object",
+      "default": {}
+    },
+    {
+      "name": "training_data_readiness",
+      "type": "object",
+      "default": {}
+    },
+    {
+      "name": "embedded_statistics",
+      "type": "object",
+      "default": {}
+    },
+    {
+      "name": "human_review_application_summary",
+      "type": "object",
+      "default": {}
+    },
+    {
+      "name": "global_descriptor_review_pending_mode",
+      "type": "boolean",
+      "default": false
+    },
+    {
+      "name": "processing_stage",
+      "type": "object",
+      "default": {}
+    },
+    {
+      "name": "final_validation_summary_ref",
+      "type": "string",
+      "default": null
+    },
+    {
+      "name": "generated_files",
+      "type": "object",
+      "default": {}
+    },
+    {
+      "name": "self_contained_master",
+      "type": "boolean",
+      "default": true
+    },
+    {
+      "name": "final_modules_included",
+      "type": "array",
+      "default": []
+    },
+    {
+      "name": "extensions",
+      "type": "object",
+      "default": {}
+    }
+  ],
+  "objects": {
+    "paper_metadata": [
+      {
+        "name": "title",
+        "type": "string",
+        "default": null
+      },
+      {
+        "name": "authors",
+        "type": "array",
+        "default": []
+      },
+      {
+        "name": "first_author",
+        "type": "string",
+        "default": null
+      },
+      {
+        "name": "author_list_status",
+        "type": "string",
+        "default": "unknown"
+      },
+      {
+        "name": "journal",
+        "type": "string",
+        "default": null
+      },
+      {
+        "name": "year",
+        "type": "integer",
+        "default": null
+      },
+      {
+        "name": "volume_issue_pages",
+        "type": "string",
+        "default": null
+      },
+      {
+        "name": "volume",
+        "type": ["string", "integer", "number"],
+        "default": null
+      },
+      {
+        "name": "article_number",
+        "type": ["string", "integer"],
+        "default": null
+      },
+      {
+        "name": "article_identifier",
+        "type": "string",
+        "default": null
+      },
+      {
+        "name": "article_type",
+        "type": "string",
+        "default": null
+      },
+      {
+        "name": "doi",
+        "type": "string",
+        "default": null
+      },
+      {
+        "name": "paper_short_id",
+        "type": "string",
+        "default": null
+      },
+      {
+        "name": "source_files",
+        "type": ["array", "object"],
+        "default": []
+      },
+      {
+        "name": "material_system",
+        "type": ["string", "object"],
+        "default": null
+      }
+    ],
+    "material_system": [
+      {
+        "name": "alloy_name",
+        "type": "string",
+        "default": null
+      },
+      {
+        "name": "alloy_family",
+        "type": "string",
+        "default": null
+      },
+      {
+        "name": "alloy_system_raw",
+        "type": "string",
+        "default": null
+      },
+      {
+        "name": "nominal_composition_text",
+        "type": "string",
+        "default": null
+      },
+      {
+        "name": "beta_transus_C",
+        "type": "number",
+        "default": null
+      },
+      {
+        "name": "beta_transus_source",
+        "type": "string",
+        "default": null
+      },
+      {
+        "name": "application_context",
+        "type": "string",
+        "default": null
+      }
+    ],
+    "master_role": [
+      {
+        "name": "role",
+        "type": "string",
+        "default": null
+      },
+      {
+        "name": "is_final_master",
+        "type": "boolean",
+        "default": null
+      },
+      {
+        "name": "is_training_jsonl",
+        "type": "boolean",
+        "default": false
+      },
+      {
+        "name": "descriptor_terms_finalization",
+        "type": "string",
+        "default": null
+      },
+      {
+        "name": "generated_from",
+        "type": ["string", "object", "null"],
+        "default": null
+      },
+      {
+        "name": "mechanism_analysis_generated",
+        "type": ["boolean", "null"],
+        "default": null
+      },
+      {
+        "name": "note",
+        "type": "string",
+        "default": null
+      },
+      {
+        "name": "training_jsonl_generated",
+        "type": ["boolean", "null"],
+        "default": null
+      }
+    ],
+    "processing_stage": [
+      {
+        "name": "round",
+        "type": ["integer", "number", "string"],
+        "default": null
+      },
+      {
+        "name": "round_stage",
+        "type": "string",
+        "default": null
+      },
+      {
+        "name": "stage",
+        "type": "string",
+        "default": null
+      }
+    ],
+    "xrd_status": [
+      {
+        "name": "has_xrd",
+        "type": "boolean",
+        "default": null
+      },
+      {
+        "name": "xrd_records_count",
+        "type": "integer",
+        "default": 0
+      },
+      {
+        "name": "xrd_sem_alignment_status",
+        "type": "string",
+        "default": null
+      },
+      {
+        "name": "xrd_extraction_status",
+        "type": "string",
+        "default": null
+      },
+      {
+        "name": "retained_for_future_schema_consistency",
+        "type": "boolean",
+        "default": true
+      },
+      {
+        "name": "source_excel_note",
+        "type": "string",
+        "default": null
+      },
+      {
+        "name": "source_note",
+        "type": "string",
+        "default": null
+      },
+      {
+        "name": "source_excel_status",
+        "type": "string",
+        "default": null
+      }
+    ]
+  }
+}

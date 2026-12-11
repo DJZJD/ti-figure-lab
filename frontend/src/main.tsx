@@ -1,14 +1,14 @@
 import React,{useCallback,useEffect,useRef,useState} from 'react';
 import {createRoot} from 'react-dom/client';
-import {Doc,Point,Tool,Measurement,ImageMeta,Evaluation,Envelope,Axis,newDoc,ReferenceIndex,PeakSuggestion,RegionSuggestion,ExtractionPlan} from './types';
+import {Doc,Point,Tool,Measurement,ImageMeta,Evaluation,Envelope,Axis,newDoc,ReferenceIndex,PeakSuggestion,RegionSuggestion,ExtractionPlan,PeakMetrics} from './types';
 import {ObjectSummary} from './ObjectSummary';
 import {CandidateReview} from './CandidateReview';
 import {EvidencePlans} from './EvidencePlans';
 import {ReportedValues} from './ReportedValues';
 import {LLMPlanner} from './LLMPlanner';
 import {LLMConnection} from './LLMConnection';
-import {TableBatches} from './TableBatches';
 import {PaperJobs} from './PaperJobs';
+import {TableReview} from './TableReview';
 import {MasterCopy} from './MasterCopy';
 import {newReported} from './types';
 import './style.css';
@@ -39,8 +39,7 @@ function App(){
   const [zoom,setZoom]=useState(1),[fitWidth,setFitWidth]=useState(700),[showMarks,setShowMarks]=useState(true);
   const [fitHeight,setFitHeight]=useState(450);
   const [selectedReport,setSelectedReport]=useState('');
-  const [showTableBatches,setShowTableBatches]=useState(false);
-  const [showPaperJobs,setShowPaperJobs]=useState(false);
+  const [workspaceView,setWorkspaceView]=useState<'papers'|'tables'|'measure'>('papers');
   const [masterCopyProject,setMasterCopyProject]=useState<string|null>(null);
   const [error,setError]=useState(''),[message,setMessage]=useState('Local workspace. Explicit model planning or paper extraction calls transmit the selected content.');
   const [busy,setBusy]=useState(false),[dirty,setDirty]=useState(false),[projectId,setProjectId]=useState<string|null>(null),[revision,setRevision]=useState(0);
@@ -81,7 +80,7 @@ function App(){
     const old=new Map(doc.measurements.map(m=>[m.id,m]));
     for(const m of next.measurements){const before=old.get(m.id);
       if(m.plan_id){const context=(d:Doc)=>{const p=d.plans?.find(p=>p.id===m.plan_id);return {p,e:d.evidence?.filter(e=>p?.evidence_ids.includes(e.id))};};if(!same(context(doc),context(next)))m.status='needs_review';}
-      if(sourceChanged||doc.reference_id!==next.reference_id||(m.kind==='point'?graphChanged:spatialChanged)||(before&&(!same(before.points,m.points)||before.sample!==m.sample||before.label!==m.label||before.note!==m.note||before.reference_path!==m.reference_path||before.group_label!==m.group_label)))m.status='needs_review';}
+      if(sourceChanged||doc.reference_id!==next.reference_id||(m.kind==='point'?graphChanged:spatialChanged)||(before&&(!same(before.points,m.points)||before.sample!==m.sample||before.label!==m.label||before.note!==m.note||before.reference_path!==m.reference_path||before.group_label!==m.group_label||!same(before.peak,m.peak))))m.status='needs_review';}
     history.current.push(clone(doc));if(history.current.length>80)history.current.shift();future.current=[];
     setDoc(next);setDirty(!same(next,savedDocument.current));setEvaluating(true);setHistoryTick(t=>t+1);setError('');
     if(!keepMessage)setMessage(graphChanged||spatialChanged?'Calibration changed. Affected measurements need review.':'Changes are local. Save your project to keep them.');
@@ -129,6 +128,7 @@ function App(){
     if(!mayReplace())return false;setBusy(true);setError('');try{const data=await api<Envelope>('/projects/'+id);
       savedDocument.current=clone(data.document);
       setDoc(data.document);setImage(data.image);setResults(data.results);setProjectId(id);setRevision(data.revision);setDirty(false);history.current=[];future.current=[];setDraft([]);setSelected(null);setPeaks(null);setRegion(null);setZoom(1);setTool('select');setProjectList(null);setMessage('Project restored. Changed review definitions require a fresh review.');
+      setWorkspaceView('measure');
       return true;
     }catch(e){setError((e as Error).message);return false;}finally{setBusy(false);}
   }
@@ -143,6 +143,15 @@ function App(){
     if(!doc?.reference_id)return;
     const saved=dirty||!projectId?await save():{id:projectId};
     if(saved)setMasterCopyProject(saved.id);
+  }
+  async function exportStandardPackage(){
+    if(!doc?.reference_id)return;
+    setBusy(true);setError('');
+    try{
+      const result=await api<{archive:string}>('/references/'+doc.reference_id+'/tifm-package','POST',{});
+      setMessage('Standard TiFM package saved to '+result.archive);
+    }catch(e){setError((e as Error).message);}
+    finally{setBusy(false);}
   }
   function imagePoint(e:{clientX:number;clientY:number}):Point|null{
     const matrix=svg.current?.getScreenCTM();if(!matrix||!image)return null;
@@ -231,42 +240,44 @@ function App(){
   function marker(p:Point,label:string,color:string){return <g key={label} pointerEvents="none"><circle cx={p.x} cy={p.y} r={6/scale} fill={color} stroke="white" strokeWidth={1.5/scale}/><text x={p.x+10/scale} y={p.y-10/scale} fill={color} fontSize={12/scale} fontWeight="700" paintOrder="stroke" stroke="white" strokeWidth={3/scale}>{label}</text></g>;}
 
   return <div className="app-shell">
-    {showPaperJobs&&<PaperJobs onClose={()=>setShowPaperJobs(false)} onOpen={async id=>{if(await openProject(id))setShowPaperJobs(false);}}/>}
-    <header className="app-header"><div className="brand"><span className="brand-mark">Ti</span><div><strong>TiFigure Lab</strong><span>Literature measurement workbench</span></div></div>
-      <div className="header-middle"><span className="local-dot"/> LOCAL WORKSPACE <span className="version">PROTOTYPE 0.8.1-dev</span></div>
-      <div className="header-actions"><button className="primary" onClick={()=>setShowPaperJobs(true)} disabled={busy}>Paper extraction</button><LLMConnection/><button onClick={()=>setShowTableBatches(true)} disabled={busy}>Table batches</button><button onClick={openProjects} disabled={busy}>Open project</button><button className="primary" onClick={()=>void save()} disabled={!doc||busy}>{busy?'Working…':dirty?'Save project •':'Save project'}</button></div>
+    <header className="app-header"><div className="brand"><span className="brand-mark">Ti</span><div><strong>TiFigure Lab</strong><span>Paper data extraction</span></div></div>
+      <nav className="app-nav" aria-label="Primary workspace">
+        <button className={workspaceView==='papers'?'active':''} aria-current={workspaceView==='papers'?'page':undefined} onClick={()=>setWorkspaceView('papers')}>Papers</button>
+        <button className={workspaceView==='tables'?'active':''} aria-current={workspaceView==='tables'?'page':undefined} onClick={()=>setWorkspaceView('tables')}>Tables</button>
+        <button className={workspaceView==='measure'?'active':''} aria-current={workspaceView==='measure'?'page':undefined} onClick={()=>setWorkspaceView('measure')}>Measurement</button>
+      </nav>
+      <div className="header-actions"><LLMConnection/><button onClick={openProjects} disabled={busy}>Projects</button>{workspaceView==='measure'&&<button className="primary" onClick={()=>void save()} disabled={!doc||busy}>{busy?'Working…':dirty?'Save •':'Save'}</button>}</div>
     </header>
-    <div className="workspace" aria-busy={busy}>
+    {workspaceView==='papers'?<PaperJobs embedded onOpen={async id=>{if(await openProject(id))setWorkspaceView('measure');}}/>:workspaceView==='tables'?<TableReview onOpen={async id=>{if(await openProject(id))setWorkspaceView('measure');}}/>:<div className="workspace" aria-busy={busy}>
       <aside className="left-panel">
-        <div className="panel-heading"><span className="eyebrow">01 / SETUP</span><h2>Source & calibration</h2></div>
+        <div className="panel-heading"><span className="eyebrow">SOURCE</span><h2>Image & setup</h2></div>
         <input ref={file} type="file" aria-label="Import image file" accept=".png,.jpg,.jpeg,.bmp,.tif,.tiff,.webp" hidden onChange={e=>{if(e.target.files?.[0])void importImage(e.target.files[0]);e.target.value='';}}/>
         <button className="import-button" onClick={()=>file.current?.click()} disabled={busy}><span>＋</span> Import image</button>
         <p className="muted tiny">PNG, JPEG, BMP, TIFF or WebP · up to 20 MB</p>
-        {doc&&image?<fieldset disabled={busy} className="setup-fields">
+        {doc&&image?<fieldset disabled={busy} className="setup-fields"><details className="side-section" open><summary>Project & sample</summary>
           <label>Project name<input value={doc.name} onChange={e=>change(d=>d.name=e.target.value)} maxLength={200}/></label>
           <div className="source-file" title={image.filename}>{image.filename}<small>{image.width} × {image.height} px · original coordinates</small></div>
           <label>Workspace mode</label><div className="segmented"><button className={doc.mode==='graph'?'chosen':''} onClick={()=>{change(d=>d.mode='graph');chooseTool('select');setSelected(null);}}>Graph</button><button className={doc.mode==='micrograph'?'chosen':''} onClick={()=>{change(d=>d.mode='micrograph');chooseTool('select');setSelected(null);}}>Micrograph</button></div>
           <label>Active sample / condition<input placeholder="e.g. PAPER_A / 980 °C / 120 min / AC" value={doc.active_sample} onChange={e=>change(d=>d.active_sample=e.target.value)}/></label>
           {doc.mode==='micrograph'&&<label>Group for new regions<input placeholder="User-defined object group" value={doc.active_group||''} onChange={e=>change(d=>d.active_group=e.target.value)}/></label>}
-          <label>Source reference<textarea rows={2} placeholder="Paper, figure, panel, page…" value={doc.source} onChange={e=>change(d=>d.source=e.target.value)}/></label>
-          <div className="divider"/><h3>TiFM reference</h3>
+          <label>Source reference<textarea rows={2} placeholder="Paper, figure, panel, page…" value={doc.source} onChange={e=>change(d=>d.source=e.target.value)}/></label></details>
+          <details className="side-section"><summary>Reference master</summary>
           <input ref={referenceFile} type="file" aria-label="Import TiFM master file" accept=".json" hidden onChange={e=>{if(e.target.files?.[0])void importReference(e.target.files[0]);e.target.value='';}}/>
           <button className="wide" onClick={()=>referenceFile.current?.click()}>Import reference master</button>
-          {reference?<><p className="hint">{reference.paper_short_id} · {reference.targets.length} indexed fields</p><p className="tiny muted">Read-only reference. Link a selected measurement in the review panel.</p>{reference.warnings.map((w,i)=><p className="warning-text tiny" key={i}>{w}</p>)}</>:<p className="tiny muted">Optional. Reuse existing sample IDs and record paths without changing the master.</p>}
-          <div className="divider"/><h3>Calibration</h3>
+          {reference?<><p className="hint">{reference.paper_short_id} · {reference.targets.length} indexed fields</p><button className="wide" disabled={busy} onClick={()=>void exportStandardPackage()}>Export standard TiFM package</button>{reference.warnings.map((w,i)=><p className="warning-text tiny" key={i}>{w}</p>)}</>:<p className="tiny muted">Optional. Reuse existing sample IDs and record paths without changing the master.</p>}
+          </details><details className="side-section"><summary>Calibration <span>{doc.mode==='graph'?(results?.calibration.x.valid?'X ready':'needs X'):(results?.calibration.spatial.valid?'ready':'needs scale')}</span></summary>
           {doc.mode==='graph'?<>{axisControls('x')}<label className="check"><input type="checkbox" checked={doc.graph.use_y} onChange={e=>change(d=>d.graph.use_y=e.target.checked)}/> Also measure Y</label>{doc.graph.use_y&&axisControls('y')}<p className="hint">Axis-aligned graphs only. Broken axes, tilted axes and multiple Y axes are not supported yet.</p></>:<>
             <button className={'wide '+(tool==='cal-spatial'?'active':'')} onClick={()=>chooseTool('cal-spatial')}>Set scale-bar endpoints <span>{doc.spatial.points.length}/2</span></button>
             <div className="two"><label>Known length<NumberField label="Known scale length" value={doc.spatial.length} onChange={v=>change(d=>d.spatial.length=v)}/></label><label>Unit<select aria-label="Spatial unit" value={doc.spatial.unit} onChange={e=>change(d=>d.spatial.unit=e.target.value as Doc['spatial']['unit'])}><option>nm</option><option>µm</option><option>mm</option></select></label></div>
             <p className="hint">Uniform scale; square pixels assumed. Calibrate this panel only. Insets need their own project.</p>
             {results?.calibration.spatial.valid&&<div className="cal-ok">✓ Spatial scale ready</div>}
-          </>}
-        </fieldset>:<div className="start-note"><h3>One source. Traceable measurements.</h3><p>Import a figure to measure graph coordinates, lengths or two-dimensional areas.</p></div>}
-        <div className="demo-links"><span className="eyebrow">PRACTICE WITH KNOWN GEOMETRY</span><button disabled={busy} onClick={()=>void loadDemo('graph')}>Load graph practice <span>↗</span></button><button disabled={busy} onClick={()=>void loadDemo('micrograph')}>Load area practice <span>↗</span></button><p className="tiny muted">Synthetic images, not research data.</p></div>
+          </>}</details>
+        </fieldset>:<div className="start-note"><p>Import a figure or open a saved measurement project.</p></div>}
+        <details className="demo-links"><summary>Practice images</summary><button disabled={busy} onClick={()=>void loadDemo('graph')}>Load graph practice <span>↗</span></button><button disabled={busy} onClick={()=>void loadDemo('micrograph')}>Load area practice <span>↗</span></button><p className="tiny muted">Synthetic images, not research data.</p></details>
       </aside>
       <main className="main-panel">
         <div className="main-top"><div><span className="eyebrow">02 / MEASURE</span><h1>{doc?(doc.mode==='graph'?'Graph digitization':'Micrograph measurement'):'Your measurement workbench'}</h1></div><span className="manual-badge">HUMAN REVIEW</span></div>
-        {doc&&<EvidencePlans key={'EvidencePlans-'+(projectId||doc.image_id)} doc={doc} planning={results?.planning} reference={reference} loading={evaluating} busy={busy} change={change} onStart={startPlan} onExport={()=>void download('plan_json')}/>}
-        {doc&&<LLMPlanner key={'LLMPlanner-'+(projectId||doc.image_id)} doc={doc} reference={reference} busy={busy} change={change}/>} 
+        {doc&&<details className="advanced-workspace"><summary>Planning & evidence tools</summary><EvidencePlans key={'EvidencePlans-'+(projectId||doc.image_id)} doc={doc} planning={results?.planning} reference={reference} loading={evaluating} busy={busy} change={change} onStart={startPlan} onExport={()=>void download('plan_json')}/><LLMPlanner key={'LLMPlanner-'+(projectId||doc.image_id)} doc={doc} reference={reference} busy={busy} change={change}/></details>} 
         {doc?.active_plan_id&&<div className="active-plan">Active plan: {doc.plans?.find(p=>p.id===doc.active_plan_id)?.panel||'Missing plan'} · {doc.plans?.find(p=>p.id===doc.active_plan_id)?.object_identity}<button disabled={busy} onClick={()=>{change(d=>d.active_plan_id=null);setDraft([]);setRegion(null);setPeaks(null);}}>Exit plan</button></div>}
         <div className="tool-bar"><div className="tools">
           {(['select',...(doc?.mode==='micrograph'?['line','area','region']:['point','peak'])] as Tool[]).map(t=><button key={t} disabled={!doc||busy} className={tool===t?'active':''} onClick={()=>chooseTool(t)}>{t==='select'?'↖ Select':t==='point'?'+ Point':t==='peak'?'⌁ Peak Assist':t==='region'?'◈ Region Assist':t==='line'?'／ Length':'◇ Area'}</button>)}
@@ -300,10 +311,10 @@ function App(){
               {showMarks&&(doc.mode==='graph'?<>{doc.graph.x.points.map((p,i)=>marker(p,'X'+(i+1),'#087f73'))}{doc.graph.use_y&&doc.graph.y.points.map((p,i)=>marker(p,'Y'+(i+1),'#7854a6'))}</>:<>{doc.spatial.points.length===2&&<line x1={doc.spatial.points[0].x} y1={doc.spatial.points[0].y} x2={doc.spatial.points[1].x} y2={doc.spatial.points[1].y} stroke="#087f73" strokeWidth={2/scale} pointerEvents="none"/>}{doc.spatial.points.map((p,i)=>marker(p,'S'+(i+1),'#087f73'))}</>)}
               {draft.length>0&&<g pointerEvents="none"><polyline points={draft.map(p=>`${p.x},${p.y}`).join(' ')} fill="none" stroke="#e37d38" strokeWidth={2/scale} strokeDasharray={`${5/scale} ${4/scale}`}/>{draft.map((p,i)=>marker(p,String(i+1),'#e37d38'))}</g>}
             </svg>
-          </div>:<div className="empty-stage"><div className="empty-symbol">⌖</div><h2>Every number starts with a source.</h2><p>Calibrate once. Measure in original image coordinates.<br/>Keep the geometry, context and review decision together.</p><button className="primary" onClick={()=>file.current?.click()} disabled={busy}>Import your first image</button><div className="capability-chips"><span>Graph points</span><span>Lengths</span><span>2D areas</span></div></div>}
+          </div>:<div className="empty-stage"><div className="empty-symbol">⌖</div><h2>No image loaded</h2><p>Import a figure or open a saved measurement project.</p><button className="primary" onClick={()=>file.current?.click()} disabled={busy}>Import image</button></div>}
         </div>
         <div className="canvas-footer"><span>{image?`${image.width} × ${image.height} source pixels`:'No image loaded'}{cursor?` · x ${format(cursor.x)}, y ${format(cursor.y)} px`:''}</span><label className="check"><input type="checkbox" checked={showMarks} onChange={e=>setShowMarks(e.target.checked)}/> Show overlays</label></div>
-        {doc&&<ReportedValues key={'ReportedValues-'+(projectId||doc.image_id)} doc={doc} results={results} reference={reference} busy={busy} loading={evaluating} change={change} selected={selectedReport} onSelect={setSelectedReport} onExport={()=>void download('reported_json')}/>} 
+        {doc&&<details className="advanced-workspace"><summary>Additional reported values</summary><ReportedValues key={'ReportedValues-'+(projectId||doc.image_id)} doc={doc} results={results} reference={reference} busy={busy} loading={evaluating} change={change} selected={selectedReport} onSelect={setSelectedReport} onExport={()=>void download('reported_json')}/></details>} 
         <section className="measurement-section"><div className="table-heading"><h2>Measurements <span>{visible.length}</span></h2><div><span className="muted tiny">{accepted} reviewed · {visible.length-accepted} pending</span><button disabled={!doc||busy} onClick={()=>void download('csv')}>Export CSV</button></div></div>
           <div className="table-scroll"><table><thead><tr><th>OBJECT</th><th>SAMPLE / CONDITION</th><th>RESULT</th><th>REVIEW</th></tr></thead><tbody>
             {visible.map((m,i)=>{const r=results?.measurements.find(v=>v.id===m.id);return <tr key={m.id} className={selected===m.id?'selected':''} onClick={()=>{setSelected(m.id);chooseTool('select');}}><td><span className="row-index">{i+1}</span>{m.label}</td><td>{m.sample||<span className="muted">Not assigned</span>}</td><td>{evaluating?'Updating…':r?.valid?Object.entries(r.values).map(([k,v])=><span className="result-piece" key={k}>{k==='ecd'?'ECD':k.toUpperCase()} {format(v)} {r.units[k]}</span>):<span className="warning-text">Blocked — see review details</span>}</td><td><span className={'status '+m.status}>{m.status==='accepted'?'Reviewed':'Needs review'}</span></td></tr>;})}
@@ -311,7 +322,7 @@ function App(){
           </tbody></table></div>
         </section>
         {doc?.mode==='micrograph'&&<ObjectSummary summary={results?.summary} measurements={doc.measurements} loading={evaluating} busy={busy} onExport={()=>void download('summary_csv')}/>}
-        {doc&&<CandidateReview key={'CandidateReview-'+(projectId||doc.image_id)} doc={doc} results={results} reference={reference} loading={evaluating} busy={busy} change={change} onExport={()=>void download('candidates_json')}/>}
+        {doc&&<details className="advanced-workspace"><summary>Candidate and evidence review</summary><CandidateReview key={'CandidateReview-'+(projectId||doc.image_id)} doc={doc} results={results} reference={reference} loading={evaluating} busy={busy} change={change} onExport={()=>void download('candidates_json')}/></details>}
       </main>
       <aside className="right-panel"><div className="panel-heading"><span className="eyebrow">03 / REVIEW</span><h2>Measurement details</h2></div>
         {current&&doc?<fieldset disabled={busy} className="details">
@@ -327,18 +338,29 @@ function App(){
           </div>}
           <div className="result-card">{evaluating?<p>Updating measurement…</p>:result?.valid?Object.entries(result.values).map(([key,value])=><div key={key}><span>{key==='ecd'?'Equivalent circle diameter':key==='area'?'2D polygon area':key==='length'?'Straight length':key.toUpperCase()+' coordinate'}</span><strong>{format(value)} <small>{result.units[key]}</small></strong></div>):<p className="warning-text">{result?.error||'Measurement not available.'}</p>}</div>
           {result?.warnings.map(w=><p className="hint" key={w}>{w}</p>)}
+          {current.peak&&<details className="peak-metrics"><summary>Peak metrics · optional</summary><p className="hint">Peak position comes from the calibrated X axis. Enter intensity or FWHM only when reported or reliably read; blank fields remain not reported.</p>
+            <div className="peak-field-grid">
+              <label>Intensity<input type="number" min="0" step="any" value={current.peak.intensity_value??''} onChange={e=>editMeasurement(m=>{if(!m.peak)return;const blank=e.target.value==='';m.peak.intensity_value=blank?null:Number(e.target.value);m.peak.intensity_status=blank?'not_reported':'reported_numeric';})}/></label>
+              <label>Intensity unit<input value={current.peak.intensity_unit} placeholder="a.u., %, cps" onChange={e=>editMeasurement(m=>{if(m.peak)m.peak.intensity_unit=e.target.value;})}/></label>
+              <label>Intensity basis<select value={current.peak.intensity_basis} onChange={e=>editMeasurement(m=>{if(m.peak)m.peak.intensity_basis=e.target.value as PeakMetrics['intensity_basis'];})}><option value="unknown">Unknown</option><option value="absolute">Absolute</option><option value="relative">Relative</option><option value="normalized">Normalized</option><option value="not_applicable">Not applicable</option></select></label>
+              <label>FWHM (2θ)<input type="number" min="0" step="any" value={current.peak.fwhm_value??''} onChange={e=>editMeasurement(m=>{if(!m.peak)return;const blank=e.target.value==='';m.peak.fwhm_value=blank?null:Number(e.target.value);m.peak.fwhm_status=blank?'not_reported':'reported_numeric';})}/></label>
+              <label>FWHM unit<input value={current.peak.fwhm_unit} onChange={e=>editMeasurement(m=>{if(m.peak)m.peak.fwhm_unit=e.target.value;})}/></label>
+              <label>Source method<select value={current.peak.source_method} onChange={e=>editMeasurement(m=>{if(m.peak)m.peak.source_method=e.target.value as PeakMetrics['source_method'];})}><option value="unknown">Unknown</option><option value="reported_table">Reported table</option><option value="reported_text">Reported text</option><option value="digitized_graph">Digitized graph</option><option value="local_algorithm">Local algorithm</option><option value="model">Model proposal</option><option value="manual">Manual</option></select></label>
+              <label>Confidence<select value={current.peak.confidence} onChange={e=>editMeasurement(m=>{if(m.peak)m.peak.confidence=e.target.value as PeakMetrics['confidence'];})}><option value="unassessed">Unassessed</option><option value="high">High</option><option value="medium">Medium</option><option value="low">Low</option></select></label>
+            </div>
+            <label>Confidence note<textarea rows={2} value={current.peak.confidence_note} onChange={e=>editMeasurement(m=>{if(m.peak)m.peak.confidence_note=e.target.value;})}/></label>
+          </details>}
           <label>Review note<textarea rows={3} value={current.note} placeholder="Phase evidence, exclusions, limitations…" onChange={e=>editMeasurement(m=>m.note=e.target.value)}/></label>
           <button className="primary wide" disabled={!result?.valid||evaluating||!current.sample.trim()} onClick={()=>editMeasurement(m=>{m.status=m.status==='accepted'?'needs_review':'accepted';m.review_basis=result?.review_basis;})}>{current.status==='accepted'?'Return to review':'Mark reviewed'}</button>
           {!current.sample.trim()&&<p className="hint">Assign a sample before marking this measurement reviewed.</p>}
           <p className="tiny muted">Review confirms your selected geometry and context. It does not establish phase identity or material-wide statistics.</p>
           <details><summary>Source coordinates ({current.points.length})</summary><div className="coordinates">{current.points.map((p,i)=><div key={i}>{i+1} · {format(p.x)}, {format(p.y)} px</div>)}</div></details>
           <button className="danger wide" onClick={()=>{change(d=>d.measurements=d.measurements.filter(m=>m.id!==selected));setSelected(null);}}>Delete measurement</button>
-        </fieldset>:<div className="review-empty"><div className="outline-circle">✓</div><h3>Keep the evidence close.</h3><p>Select a point or region to inspect its values, assign a sample and review the measurement.</p><div className="review-rule"><b>Geometry ≠ phase identity</b><p>A measured region is not automatically an α or β phase.</p></div></div>}
-        <div className="export-card"><span className="eyebrow">WORKSPACE FILE</span><p>Save calibration, geometry and review state for later.</p><button className="wide" disabled={!doc||busy} onClick={()=>void download('json')}>Export workspace JSON</button><button className="wide" disabled={!doc?.reference_id||busy} onClick={()=>void openMasterCopy()}>Export TiFM copy</button><small>Copy export saves the current project first. Only explicitly adopted reviewed scalar fields may change; the original master stays intact. Learned segmentation and downstream training compatibility are not implemented.</small></div>
+        </fieldset>:<div className="review-empty"><h3>Select a measurement</h3><p>Values and review controls will appear here.</p><div className="review-rule"><b>Geometry ≠ phase identity</b><p>A measured region is not automatically an α or β phase.</p></div></div>}
+        <details className="export-card"><summary>Workspace exports</summary><p>Save calibration, geometry and review state for later.</p><button className="wide" disabled={!doc||busy} onClick={()=>void download('json')}>Export workspace JSON</button><button className="wide" disabled={!doc?.reference_id||busy} onClick={()=>void openMasterCopy()}>Export TiFM copy</button><small>Copy export saves the current project first. Only reviewed scalar fields may change.</small></details>
       </aside>
-    </div>
+    </div>}
     <footer className={'status-bar '+(error?'error':'')} role={error?'alert':'status'}><span>{error||message}</span><span title={storage}>{projectId?`Revision ${revision}${dirty?' · Unsaved changes':''}`:storage}</span></footer>
-    {showTableBatches&&<TableBatches onClose={()=>setShowTableBatches(false)} onOpen={async id=>{if(await openProject(id))setShowTableBatches(false);}}/>}
     {masterCopyProject&&<MasterCopy projectId={masterCopyProject} onClose={()=>setMasterCopyProject(null)}/>}
     {projectList&&<div className="modal-backdrop"><section className="modal" role="dialog" aria-modal="true" aria-label="Open project"><div className="section-row"><h2>Open a local project</h2><button onClick={()=>setProjectList(null)}>Close</button></div><p className="muted">Stored on this computer. Opening a project restores its original image and measurements.</p><div className="project-list">{projectList.length?projectList.map(p=><button disabled={busy} key={p.id} onClick={()=>void openProject(p.id)}><strong>{p.name}</strong><span>Revision {p.revision} · {new Date(p.updated_at).toLocaleString('en-US')}</span></button>):<p>No saved projects yet.</p>}</div></section></div>}
   </div>;

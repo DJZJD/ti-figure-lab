@@ -143,6 +143,43 @@ def test_strict_scope_range_and_path_controls(intake):
     with pytest.raises(ValueError):pj.job_path(intake,'../outside')
 
 
+def test_tolerant_parser_excludes_extra_quantities_without_losing_valid_records():
+    payload=output()
+    extra=copy.deepcopy(payload['records'][0])
+    extra.update(quantity='bending_strength',value=7511.25,raw_value='7511.25')
+    payload['records'].append(extra)
+    parsed,audit=pj.parse_output_tolerant(json.dumps(payload))
+    assert len(parsed.records)==1
+    assert parsed.records[0].quantity=='tensile_strength'
+    assert audit['records_received']==2 and audit['records_retained']==1
+    assert audit['excluded_out_of_scope'][0]['quantity']=='bending_strength'
+
+
+def test_tolerant_parser_merges_exact_duplicates_and_prefers_table_source():
+    payload=output()
+    duplicate=copy.deepcopy(payload['records'][0])
+    duplicate.update(locator='Body paragraph',evidence_quote=TEXT)
+    payload['records'][0]['locator']='Table 4, row HT1'
+    payload['records'].append(duplicate)
+    parsed,audit=pj.parse_output_tolerant(json.dumps(payload))
+    assert len(parsed.records)==1
+    assert parsed.records[0].locator.startswith('Table 4')
+    assert audit['duplicates_merged'][0]['kept_record_index']==1
+
+
+def test_finish_keeps_valid_candidates_when_model_adds_out_of_scope_fact(intake):
+    payload=output()
+    extra=copy.deepcopy(payload['records'][0])
+    extra.update(quantity='bending_strength',value=7511.25,raw_value='7511.25')
+    payload['records'].append(extra)
+    state=complete(intake,create(intake),payload)
+    assert state['status']=='awaiting_review'
+    assert len(state['records'])==1
+    assert state['input_normalization']['excluded_out_of_scope'][0]['quantity']=='bending_strength'
+    folder=pj.job_path(intake,state['id'])
+    assert (folder/'rounds/01-extract/input-normalization.json').is_file()
+
+
 def test_api_runs_transport_once_and_no_reference_answer_required(intake,tmp_path,monkeypatch):
     monkeypatch.setenv('TIFIGURE_DATA',str(tmp_path/'api'))
     sys.modules.pop('backend.app',None)

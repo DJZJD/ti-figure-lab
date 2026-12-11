@@ -1,5 +1,5 @@
 from typing import Literal
-from pydantic import BaseModel, ConfigDict, Field, field_validator
+from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
 
 class Model(BaseModel):
@@ -41,6 +41,32 @@ class RegionOrigin(Model):
     warnings: list[str] = Field(default_factory=list,max_length=10)
 
 
+class PeakMetrics(Model):
+    intensity_value: float | None = Field(default=None,ge=0)
+    intensity_unit: str = Field(default='',max_length=80)
+    intensity_basis: Literal['absolute','relative','normalized','not_applicable','unknown'] = 'unknown'
+    intensity_status: Literal['reported_numeric','derived_numeric','not_reported','deferred','unknown'] = 'not_reported'
+    fwhm_value: float | None = Field(default=None,ge=0)
+    fwhm_unit: str = Field(default='deg',max_length=80)
+    fwhm_status: Literal['reported_numeric','derived_numeric','not_reported','deferred','unknown'] = 'not_reported'
+    source_method: Literal['reported_table','reported_text','digitized_graph','local_algorithm','model','manual','unknown'] = 'unknown'
+    confidence: Literal['high','medium','low','unassessed'] = 'unassessed'
+    confidence_note: str = Field(default='',max_length=2000)
+    note: str = Field(default='',max_length=4000)
+
+    @model_validator(mode='after')
+    def validate_missing_values(self):
+        for label,value,status in (
+            ('intensity',self.intensity_value,self.intensity_status),
+            ('FWHM',self.fwhm_value,self.fwhm_status),
+        ):
+            if status in ('reported_numeric','derived_numeric') and value is None:
+                raise ValueError(f'Peak {label} status requires a numeric value.')
+            if status in ('not_reported','deferred') and value is not None:
+                raise ValueError(f'Peak {label} value conflicts with its missing/deferred status.')
+        return self
+
+
 class Measurement(Model):
     id: str = Field(pattern=r'^[a-zA-Z0-9-]{1,64}$')
     kind: Literal['point', 'line', 'area']
@@ -57,6 +83,7 @@ class Measurement(Model):
     exclusion_reason: str = Field(default='',max_length=500)
     region_origin: RegionOrigin | None = None
     plan_id: str | None = Field(default=None,pattern=r'^[a-zA-Z0-9-]{1,64}$')
+    peak: PeakMetrics | None = None
 
 
 class Candidate(Model):

@@ -1,0 +1,3169 @@
+{
+  "schema": "tifigure-descriptor-vocabulary/1",
+  "version": "1.0.0",
+  "source_workbook": "组织描述符命名规范.xlsx",
+  "source_sha256": "fe8787ce2be7bf64926c5445b8c8de290984ecd00442216ec4fc33b87dc0bcb1",
+  "source_sheets": [
+    "精选",
+    "备份"
+  ],
+  "excluded_sheets": [
+    "制定中",
+    "组织定量描述标准",
+    " ASTM E399合格检验"
+  ],
+  "policy": {
+    "selected_sheet_status": "approved",
+    "backup_only_status": "candidate",
+    "working_sheet_status": "not_imported",
+    "final_labels_only_approved": true,
+    "sample_ids_process_conditions_and_measurements_are_not_descriptors": true
+  },
+  "counts": {
+    "terms": 155,
+    "statuses": {
+      "approved": 21,
+      "candidate": 134
+    },
+    "categories": {
+      "mechanism_or_defect": 16,
+      "microstructure_class": 5,
+      "morphology": 19,
+      "phase_or_constituent": 34,
+      "spatial_feature": 10,
+      "unclassified": 71
+    }
+  },
+  "terms": [
+    {
+      "term_id": "acicular_alpha",
+      "canonical_term": "acicular_alpha",
+      "aliases": [
+        "acicular alpha",
+        "acicular α",
+        "acicular α phase",
+        "fine acicular α",
+        "needle α",
+        "needle-like α",
+        "needlelike α"
+      ],
+      "category": "morphology",
+      "status": "approved",
+      "source_sheets": [
+        "备份",
+        "精选"
+      ],
+      "notes": [],
+      "source_cells": [
+        "精选!A16",
+        "备份!D23"
+      ]
+    },
+    {
+      "term_id": "acicular_martensite",
+      "canonical_term": "acicular_martensite",
+      "aliases": [
+        "acicular martensite",
+        "acicular α′",
+        "needle-like martensite",
+        "α′ acicular martensite"
+      ],
+      "category": "morphology",
+      "status": "candidate",
+      "source_sheets": [
+        "备份"
+      ],
+      "notes": [],
+      "source_cells": [
+        "备份!D128"
+      ]
+    },
+    {
+      "term_id": "alpha2_phase",
+      "canonical_term": "alpha2_phase",
+      "aliases": [
+        "Ti3Al",
+        "Ti₃Al",
+        "alpha-2",
+        "alpha2",
+        "ordered Ti3Al precipitate",
+        "ordered α2",
+        "α2",
+        "α₂"
+      ],
+      "category": "phase_or_constituent",
+      "status": "candidate",
+      "source_sheets": [
+        "备份"
+      ],
+      "notes": [],
+      "source_cells": [
+        "备份!D33"
+      ]
+    },
+    {
+      "term_id": "alpha_beta_interface",
+      "canonical_term": "alpha_beta_interface",
+      "aliases": [
+        "alpha/beta interface",
+        "phase interface",
+        "α-β interface",
+        "α/β boundary",
+        "α/β interface"
+      ],
+      "category": "spatial_feature",
+      "status": "candidate",
+      "source_sheets": [
+        "备份"
+      ],
+      "notes": [],
+      "source_cells": [
+        "备份!D74"
+      ]
+    },
+    {
+      "term_id": "alpha_colony",
+      "canonical_term": "alpha_colony",
+      "aliases": [
+        "alpha colony",
+        "colony structure",
+        "colony α",
+        "lamellar colony",
+        "α colonies",
+        "α colony",
+        "α colony structure"
+      ],
+      "category": "morphology",
+      "status": "approved",
+      "source_sheets": [
+        "备份",
+        "精选"
+      ],
+      "notes": [],
+      "source_cells": [
+        "精选!A26",
+        "备份!D16"
+      ]
+    },
+    {
+      "term_id": "alpha_colony_size",
+      "canonical_term": "alpha_colony_size",
+      "aliases": [
+        "alpha colony width",
+        "colony size",
+        "α colony size",
+        "α colony width"
+      ],
+      "category": "morphology",
+      "status": "candidate",
+      "source_sheets": [
+        "备份"
+      ],
+      "notes": [],
+      "source_cells": [
+        "备份!D69"
+      ]
+    },
+    {
+      "term_id": "alpha_double_prime_martensite",
+      "canonical_term": "alpha_double_prime_martensite",
+      "aliases": [
+        "alpha double prime",
+        "orthorhombic martensite",
+        "α''",
+        "α-double-prime",
+        "α″",
+        "α″ martensite"
+      ],
+      "category": "phase_or_constituent",
+      "status": "candidate",
+      "source_sheets": [
+        "备份"
+      ],
+      "notes": [],
+      "source_cells": [
+        "备份!D31"
+      ]
+    },
+    {
+      "term_id": "alpha_gb",
+      "canonical_term": "alpha_gb",
+      "aliases": [
+        "GB α",
+        "grain boundary α",
+        "grain-boundary α",
+        "α along prior β grain boundary",
+        "α film at β boundary",
+        "αGB",
+        "α_GB"
+      ],
+      "category": "phase_or_constituent",
+      "status": "approved",
+      "source_sheets": [
+        "备份",
+        "精选"
+      ],
+      "notes": [],
+      "source_cells": [
+        "精选!A10",
+        "备份!D14"
+      ]
+    },
+    {
+      "term_id": "alpha_lamella_width",
+      "canonical_term": "alpha_lamella_width",
+      "aliases": [
+        "alpha lamella width",
+        "lamella thickness",
+        "lamellar α thickness",
+        "α lamella width",
+        "α plate thickness",
+        "α platelet thickness"
+      ],
+      "category": "phase_or_constituent",
+      "status": "candidate",
+      "source_sheets": [
+        "备份"
+      ],
+      "notes": [],
+      "source_cells": [
+        "备份!D68"
+      ]
+    },
+    {
+      "term_id": "alpha_lamellae",
+      "canonical_term": "alpha_lamellae",
+      "aliases": [
+        "alpha lamellae",
+        "lamellar α",
+        "α lamella",
+        "α lamellae",
+        "α platelets",
+        "α plates"
+      ],
+      "category": "phase_or_constituent",
+      "status": "candidate",
+      "source_sheets": [
+        "备份"
+      ],
+      "notes": [],
+      "source_cells": [
+        "备份!D21"
+      ]
+    },
+    {
+      "term_id": "alpha_lath",
+      "canonical_term": "alpha_lath",
+      "aliases": [
+        "alpha lath",
+        "lath α",
+        "lath-like α",
+        "α lath",
+        "α laths"
+      ],
+      "category": "morphology",
+      "status": "candidate",
+      "source_sheets": [
+        "备份"
+      ],
+      "notes": [],
+      "source_cells": [
+        "备份!D61"
+      ]
+    },
+    {
+      "term_id": "alpha_phase",
+      "canonical_term": "alpha_phase",
+      "aliases": [
+        "HCP α",
+        "alpha",
+        "alpha phase",
+        "α",
+        "α matrix",
+        "α phase",
+        "α titanium",
+        "α-Ti"
+      ],
+      "category": "phase_or_constituent",
+      "status": "approved",
+      "source_sheets": [
+        "备份",
+        "精选"
+      ],
+      "notes": [],
+      "source_cells": [
+        "精选!A2",
+        "备份!D5"
+      ]
+    },
+    {
+      "term_id": "alpha_phase_fraction",
+      "canonical_term": "alpha_phase_fraction",
+      "aliases": [
+        "alpha fraction",
+        "fraction of α phase",
+        "volume fraction of α",
+        "α area fraction",
+        "α fraction",
+        "α volume fraction"
+      ],
+      "category": "phase_or_constituent",
+      "status": "candidate",
+      "source_sheets": [
+        "备份"
+      ],
+      "notes": [],
+      "source_cells": [
+        "备份!D64"
+      ]
+    },
+    {
+      "term_id": "alpha_platelet",
+      "canonical_term": "alpha_platelet",
+      "aliases": [
+        "alpha platelet",
+        "alpha platelets",
+        "thin α plate",
+        "α lath",
+        "α plate",
+        "α platelet",
+        "α platelets"
+      ],
+      "category": "morphology",
+      "status": "approved",
+      "source_sheets": [
+        "备份",
+        "精选"
+      ],
+      "notes": [],
+      "source_cells": [
+        "精选!A15",
+        "备份!D22"
+      ]
+    },
+    {
+      "term_id": "alpha_prime_martensite",
+      "canonical_term": "alpha_prime_martensite",
+      "aliases": [
+        "HCP martensite",
+        "alpha prime",
+        "alpha-prime martensite",
+        "hexagonal martensite",
+        "α'",
+        "α-prime",
+        "α′",
+        "α′ martensite"
+      ],
+      "category": "phase_or_constituent",
+      "status": "candidate",
+      "source_sheets": [
+        "备份"
+      ],
+      "notes": [],
+      "source_cells": [
+        "备份!D30"
+      ]
+    },
+    {
+      "term_id": "basal_texture",
+      "canonical_term": "basal_texture",
+      "aliases": [
+        "basal pole texture",
+        "basal texture",
+        "c-axis texture",
+        "{0001} texture"
+      ],
+      "category": "unclassified",
+      "status": "candidate",
+      "source_sheets": [
+        "备份"
+      ],
+      "notes": [],
+      "source_cells": [
+        "备份!D133"
+      ]
+    },
+    {
+      "term_id": "basketweave_alpha",
+      "canonical_term": "basketweave_alpha",
+      "aliases": [
+        "basket weave α",
+        "basket-weave alpha",
+        "basket-weave α",
+        "basketweave alpha",
+        "basketweave structure",
+        "basketweave α",
+        "interlaced α"
+      ],
+      "category": "morphology",
+      "status": "candidate",
+      "source_sheets": [
+        "备份"
+      ],
+      "notes": [],
+      "source_cells": [
+        "备份!D27"
+      ]
+    },
+    {
+      "term_id": "basketweave_microstructure",
+      "canonical_term": "basketweave_microstructure",
+      "aliases": [
+        "basket weave microstructure",
+        "basket-weave microstructure",
+        "basketweave microstructure",
+        "interlaced α microstructure"
+      ],
+      "category": "morphology",
+      "status": "candidate",
+      "source_sheets": [
+        "备份"
+      ],
+      "notes": [],
+      "source_cells": [
+        "备份!D50"
+      ]
+    },
+    {
+      "term_id": "basketweave_structure",
+      "canonical_term": "basketweave_structure",
+      "aliases": [
+        "basket weave structure",
+        "basket-weave structure",
+        "basketweave structure",
+        "crisscross α lamellae",
+        "interlaced structure"
+      ],
+      "category": "microstructure_class",
+      "status": "candidate",
+      "source_sheets": [
+        "备份"
+      ],
+      "notes": [],
+      "source_cells": [
+        "备份!D28"
+      ]
+    },
+    {
+      "term_id": "beta_phase",
+      "canonical_term": "beta_phase",
+      "aliases": [
+        "BCC β",
+        "beta",
+        "beta phase",
+        "retained β",
+        "β",
+        "β matrix",
+        "β phase",
+        "β-Ti"
+      ],
+      "category": "phase_or_constituent",
+      "status": "approved",
+      "source_sheets": [
+        "备份",
+        "精选"
+      ],
+      "notes": [
+        "如果原文未区分 retained/transformed"
+      ],
+      "source_cells": [
+        "精选!A3",
+        "备份!D6"
+      ]
+    },
+    {
+      "term_id": "beta_phase_fraction",
+      "canonical_term": "beta_phase_fraction",
+      "aliases": [
+        "beta fraction",
+        "retained β fraction",
+        "volume fraction of β",
+        "β area fraction",
+        "β fraction",
+        "β volume fraction"
+      ],
+      "category": "phase_or_constituent",
+      "status": "candidate",
+      "source_sheets": [
+        "备份"
+      ],
+      "notes": [],
+      "source_cells": [
+        "备份!D65"
+      ]
+    },
+    {
+      "term_id": "beta_precipitate",
+      "canonical_term": "beta_precipitate",
+      "aliases": [
+        "beta precipitate",
+        "fine β",
+        "β particles",
+        "β phase particles",
+        "β precipitate"
+      ],
+      "category": "phase_or_constituent",
+      "status": "candidate",
+      "source_sheets": [
+        "备份"
+      ],
+      "notes": [],
+      "source_cells": [
+        "备份!D35"
+      ]
+    },
+    {
+      "term_id": "bimodal_microstructure",
+      "canonical_term": "bimodal_microstructure",
+      "aliases": [
+        "bi-modal",
+        "bimodal",
+        "bimodal microstructure",
+        "duplex microstructure",
+        "equiaxed α + transformed β",
+        "primary α + β transformed matrix"
+      ],
+      "category": "unclassified",
+      "status": "candidate",
+      "source_sheets": [
+        "备份"
+      ],
+      "notes": [],
+      "source_cells": [
+        "备份!D44"
+      ]
+    },
+    {
+      "term_id": "bimodal_structure",
+      "canonical_term": "bimodal_structure",
+      "aliases": [
+        "bi-modal",
+        "bimodal",
+        "bimodal microstructure",
+        "duplex microstructure",
+        "equiaxed α + transformed β",
+        "primary α + β transformed matrix"
+      ],
+      "category": "microstructure_class",
+      "status": "approved",
+      "source_sheets": [
+        "精选"
+      ],
+      "notes": [],
+      "source_cells": [
+        "精选!A18"
+      ]
+    },
+    {
+      "term_id": "borides",
+      "canonical_term": "borides",
+      "aliases": [
+        "TiB",
+        "TiB particle",
+        "TiB whisker",
+        "boride",
+        "boride reinforcement",
+        "borides"
+      ],
+      "category": "unclassified",
+      "status": "candidate",
+      "source_sheets": [
+        "备份"
+      ],
+      "notes": [],
+      "source_cells": [
+        "备份!D41"
+      ]
+    },
+    {
+      "term_id": "bright_field_tem",
+      "canonical_term": "bright_field_tem",
+      "aliases": [
+        "BF image",
+        "BF-TEM",
+        "bright field image",
+        "bright-field TEM"
+      ],
+      "category": "unclassified",
+      "status": "candidate",
+      "source_sheets": [
+        "备份"
+      ],
+      "notes": [],
+      "source_cells": [
+        "备份!D143"
+      ]
+    },
+    {
+      "term_id": "brittle_fracture",
+      "canonical_term": "brittle_fracture",
+      "aliases": [
+        "brittle failure",
+        "brittle fracture",
+        "cleavage fracture"
+      ],
+      "category": "unclassified",
+      "status": "candidate",
+      "source_sheets": [
+        "备份"
+      ],
+      "notes": [],
+      "source_cells": [
+        "备份!D116"
+      ]
+    },
+    {
+      "term_id": "burgers_orientation_relationship",
+      "canonical_term": "burgers_orientation_relationship",
+      "aliases": [
+        "<11-20>α//<111>β",
+        "BOR",
+        "Burgers OR",
+        "Burgers orientation relationship",
+        "{0001}α//{110}β"
+      ],
+      "category": "unclassified",
+      "status": "candidate",
+      "source_sheets": [
+        "备份"
+      ],
+      "notes": [],
+      "source_cells": [
+        "备份!D155"
+      ]
+    },
+    {
+      "term_id": "carbides",
+      "canonical_term": "carbides",
+      "aliases": [
+        "TiC",
+        "carbide",
+        "carbide particle",
+        "carbide precipitate",
+        "carbides"
+      ],
+      "category": "unclassified",
+      "status": "candidate",
+      "source_sheets": [
+        "备份"
+      ],
+      "notes": [],
+      "source_cells": [
+        "备份!D40"
+      ]
+    },
+    {
+      "term_id": "cellular_structure",
+      "canonical_term": "cellular_structure",
+      "aliases": [
+        "cell structure",
+        "cellular structure",
+        "cellular substructure",
+        "solidification cell"
+      ],
+      "category": "microstructure_class",
+      "status": "candidate",
+      "source_sheets": [
+        "备份"
+      ],
+      "notes": [],
+      "source_cells": [
+        "备份!D126"
+      ]
+    },
+    {
+      "term_id": "cleavage_facet",
+      "canonical_term": "cleavage_facet",
+      "aliases": [
+        "brittle facet",
+        "cleavage facet",
+        "cleavage fracture",
+        "cleavage plane",
+        "faceted fracture"
+      ],
+      "category": "unclassified",
+      "status": "candidate",
+      "source_sheets": [
+        "备份"
+      ],
+      "notes": [],
+      "source_cells": [
+        "备份!D111"
+      ]
+    },
+    {
+      "term_id": "coarse_alpha",
+      "canonical_term": "coarse_alpha",
+      "aliases": [
+        "coarse alpha",
+        "coarse primary α",
+        "coarse α",
+        "coarse α grains",
+        "coarse α phase",
+        "large α grains"
+      ],
+      "category": "phase_or_constituent",
+      "status": "candidate",
+      "source_sheets": [
+        "备份"
+      ],
+      "notes": [],
+      "source_cells": [
+        "备份!D57"
+      ]
+    },
+    {
+      "term_id": "coarse_beta_grain",
+      "canonical_term": "coarse_beta_grain",
+      "aliases": [
+        "coarse beta grain",
+        "coarse prior β grain",
+        "coarse β grain",
+        "large prior β grain",
+        "large β grain"
+      ],
+      "category": "phase_or_constituent",
+      "status": "candidate",
+      "source_sheets": [
+        "备份"
+      ],
+      "notes": [],
+      "source_cells": [
+        "备份!D59"
+      ]
+    },
+    {
+      "term_id": "coarsening",
+      "canonical_term": "coarsening",
+      "aliases": [
+        "coarsened lamellae",
+        "coarsened α",
+        "coarsening",
+        "grain coarsening",
+        "α coarsening"
+      ],
+      "category": "unclassified",
+      "status": "candidate",
+      "source_sheets": [
+        "备份"
+      ],
+      "notes": [],
+      "source_cells": [
+        "备份!D88"
+      ]
+    },
+    {
+      "term_id": "coherent_precipitate",
+      "canonical_term": "coherent_precipitate",
+      "aliases": [
+        "coherent interface precipitate",
+        "coherent particle",
+        "coherent precipitate"
+      ],
+      "category": "unclassified",
+      "status": "candidate",
+      "source_sheets": [
+        "备份"
+      ],
+      "notes": [],
+      "source_cells": [
+        "备份!D150"
+      ]
+    },
+    {
+      "term_id": "colony_boundary",
+      "canonical_term": "colony_boundary",
+      "aliases": [
+        "boundary between α colonies",
+        "colony boundary",
+        "colony interface",
+        "α colony boundary"
+      ],
+      "category": "spatial_feature",
+      "status": "approved",
+      "source_sheets": [
+        "备份",
+        "精选"
+      ],
+      "notes": [],
+      "source_cells": [
+        "精选!A11",
+        "备份!D17"
+      ]
+    },
+    {
+      "term_id": "columnar_grain",
+      "canonical_term": "columnar_grain",
+      "aliases": [
+        "columnar grain",
+        "columnar prior β grain",
+        "columnar structure",
+        "columnar β grain"
+      ],
+      "category": "unclassified",
+      "status": "candidate",
+      "source_sheets": [
+        "备份"
+      ],
+      "notes": [],
+      "source_cells": [
+        "备份!D125"
+      ]
+    },
+    {
+      "term_id": "contrast_band",
+      "canonical_term": "contrast_band",
+      "aliases": [
+        "band contrast",
+        "bright/dark band",
+        "contrast band",
+        "contrast variation"
+      ],
+      "category": "unclassified",
+      "status": "candidate",
+      "source_sheets": [
+        "备份"
+      ],
+      "notes": [],
+      "source_cells": [
+        "备份!D130"
+      ]
+    },
+    {
+      "term_id": "crack",
+      "canonical_term": "crack",
+      "aliases": [
+        "crack",
+        "cracking",
+        "cracks",
+        "micro-crack",
+        "microcrack"
+      ],
+      "category": "mechanism_or_defect",
+      "status": "candidate",
+      "source_sheets": [
+        "备份"
+      ],
+      "notes": [],
+      "source_cells": [
+        "备份!D106"
+      ]
+    },
+    {
+      "term_id": "crack_initiation_site",
+      "canonical_term": "crack_initiation_site",
+      "aliases": [
+        "crack initiation site",
+        "crack origin",
+        "fatigue source",
+        "fracture origin"
+      ],
+      "category": "mechanism_or_defect",
+      "status": "candidate",
+      "source_sheets": [
+        "备份"
+      ],
+      "notes": [],
+      "source_cells": [
+        "备份!D119"
+      ]
+    },
+    {
+      "term_id": "cross_slip",
+      "canonical_term": "cross_slip",
+      "aliases": [
+        "cross slip",
+        "cross-slip",
+        "multiple slip",
+        "wavy slip"
+      ],
+      "category": "mechanism_or_defect",
+      "status": "candidate",
+      "source_sheets": [
+        "备份"
+      ],
+      "notes": [],
+      "source_cells": [
+        "备份!D105"
+      ]
+    },
+    {
+      "term_id": "dark_field_tem",
+      "canonical_term": "dark_field_tem",
+      "aliases": [
+        "DF image",
+        "DF-TEM",
+        "dark field image",
+        "dark-field TEM"
+      ],
+      "category": "unclassified",
+      "status": "candidate",
+      "source_sheets": [
+        "备份"
+      ],
+      "notes": [],
+      "source_cells": [
+        "备份!D144"
+      ]
+    },
+    {
+      "term_id": "deformation_band",
+      "canonical_term": "deformation_band",
+      "aliases": [
+        "deformation band",
+        "deformation bands",
+        "localized deformation band",
+        "shear band"
+      ],
+      "category": "unclassified",
+      "status": "candidate",
+      "source_sheets": [
+        "备份"
+      ],
+      "notes": [],
+      "source_cells": [
+        "备份!D93"
+      ]
+    },
+    {
+      "term_id": "deformation_twin",
+      "canonical_term": "deformation_twin",
+      "aliases": [
+        "deformation twin",
+        "deformation twins",
+        "mechanical twin",
+        "twin",
+        "twinning",
+        "twins"
+      ],
+      "category": "mechanism_or_defect",
+      "status": "candidate",
+      "source_sheets": [
+        "备份"
+      ],
+      "notes": [],
+      "source_cells": [
+        "备份!D96"
+      ]
+    },
+    {
+      "term_id": "deformed_grain",
+      "canonical_term": "deformed_grain",
+      "aliases": [
+        "deformed grain",
+        "distorted grain",
+        "elongated grain",
+        "strained grain"
+      ],
+      "category": "unclassified",
+      "status": "candidate",
+      "source_sheets": [
+        "备份"
+      ],
+      "notes": [],
+      "source_cells": [
+        "备份!D81"
+      ]
+    },
+    {
+      "term_id": "dendrite",
+      "canonical_term": "dendrite",
+      "aliases": [
+        "columnar dendrite",
+        "dendrite",
+        "dendritic morphology",
+        "dendritic structure"
+      ],
+      "category": "unclassified",
+      "status": "candidate",
+      "source_sheets": [
+        "备份"
+      ],
+      "notes": [],
+      "source_cells": [
+        "备份!D127"
+      ]
+    },
+    {
+      "term_id": "dimple",
+      "canonical_term": "dimple",
+      "aliases": [
+        "deep dimple",
+        "dimple",
+        "dimples",
+        "ductile dimple",
+        "equiaxed dimple",
+        "shallow dimple"
+      ],
+      "category": "unclassified",
+      "status": "candidate",
+      "source_sheets": [
+        "备份"
+      ],
+      "notes": [],
+      "source_cells": [
+        "备份!D110"
+      ]
+    },
+    {
+      "term_id": "dislocation",
+      "canonical_term": "dislocation",
+      "aliases": [
+        "dense dislocation",
+        "dislocation",
+        "dislocation line",
+        "dislocation network",
+        "dislocations"
+      ],
+      "category": "mechanism_or_defect",
+      "status": "candidate",
+      "source_sheets": [
+        "备份"
+      ],
+      "notes": [],
+      "source_cells": [
+        "备份!D98"
+      ]
+    },
+    {
+      "term_id": "dislocation_cell",
+      "canonical_term": "dislocation_cell",
+      "aliases": [
+        "cellular dislocation structure",
+        "dislocation cell",
+        "dislocation cells"
+      ],
+      "category": "mechanism_or_defect",
+      "status": "candidate",
+      "source_sheets": [
+        "备份"
+      ],
+      "notes": [],
+      "source_cells": [
+        "备份!D102"
+      ]
+    },
+    {
+      "term_id": "dislocation_density",
+      "canonical_term": "dislocation_density",
+      "aliases": [
+        "dense dislocations",
+        "dislocation density",
+        "high density dislocations",
+        "tangled dislocations"
+      ],
+      "category": "mechanism_or_defect",
+      "status": "candidate",
+      "source_sheets": [
+        "备份"
+      ],
+      "notes": [],
+      "source_cells": [
+        "备份!D99"
+      ]
+    },
+    {
+      "term_id": "dislocation_tangle",
+      "canonical_term": "dislocation_tangle",
+      "aliases": [
+        "dislocation cells",
+        "dislocation tangle",
+        "dislocation tangles",
+        "tangled dislocations"
+      ],
+      "category": "mechanism_or_defect",
+      "status": "candidate",
+      "source_sheets": [
+        "备份"
+      ],
+      "notes": [],
+      "source_cells": [
+        "备份!D100"
+      ]
+    },
+    {
+      "term_id": "dislocation_wall",
+      "canonical_term": "dislocation_wall",
+      "aliases": [
+        "dislocation pile-up",
+        "dislocation wall",
+        "dislocation walls",
+        "pile-up of dislocations"
+      ],
+      "category": "mechanism_or_defect",
+      "status": "candidate",
+      "source_sheets": [
+        "备份"
+      ],
+      "notes": [],
+      "source_cells": [
+        "备份!D101"
+      ]
+    },
+    {
+      "term_id": "ductile_fracture",
+      "canonical_term": "ductile_fracture",
+      "aliases": [
+        "dimple fracture",
+        "ductile failure",
+        "ductile fracture",
+        "microvoid coalescence"
+      ],
+      "category": "unclassified",
+      "status": "candidate",
+      "source_sheets": [
+        "备份"
+      ],
+      "notes": [],
+      "source_cells": [
+        "备份!D115"
+      ]
+    },
+    {
+      "term_id": "duplex_microstructure",
+      "canonical_term": "duplex_microstructure",
+      "aliases": [
+        "bimodal microstructure",
+        "dual-phase microstructure",
+        "duplex microstructure"
+      ],
+      "category": "unclassified",
+      "status": "candidate",
+      "source_sheets": [
+        "备份"
+      ],
+      "notes": [
+        "有些文献 duplex 与 bimodal 混用"
+      ],
+      "source_cells": [
+        "备份!D46"
+      ]
+    },
+    {
+      "term_id": "dynamic_recrystallization",
+      "canonical_term": "dynamic_recrystallization",
+      "aliases": [
+        "DRX",
+        "dynamic recrystallization",
+        "dynamically recrystallized grains",
+        "recrystallized grains during deformation"
+      ],
+      "category": "unclassified",
+      "status": "candidate",
+      "source_sheets": [
+        "备份"
+      ],
+      "notes": [],
+      "source_cells": [
+        "备份!D84"
+      ]
+    },
+    {
+      "term_id": "elongated_grain",
+      "canonical_term": "elongated_grain",
+      "aliases": [
+        "elongated grain",
+        "elongated α grain",
+        "elongated β grain",
+        "pancaked grain",
+        "stretched grain"
+      ],
+      "category": "unclassified",
+      "status": "candidate",
+      "source_sheets": [
+        "备份"
+      ],
+      "notes": [],
+      "source_cells": [
+        "备份!D82"
+      ]
+    },
+    {
+      "term_id": "equiaxed_alpha",
+      "canonical_term": "equiaxed_alpha",
+      "aliases": [
+        "equiaxed alpha",
+        "equiaxed α",
+        "equiaxed α grains",
+        "equiaxial α",
+        "globular alpha",
+        "globular α",
+        "globularized α"
+      ],
+      "category": "morphology",
+      "status": "approved",
+      "source_sheets": [
+        "备份",
+        "精选"
+      ],
+      "notes": [],
+      "source_cells": [
+        "精选!A12",
+        "精选!A25",
+        "备份!D18"
+      ]
+    },
+    {
+      "term_id": "equiaxed_microstructure",
+      "canonical_term": "equiaxed_microstructure",
+      "aliases": [
+        "equiaxed microstructure",
+        "equiaxed α microstructure",
+        "equiaxial microstructure",
+        "globular microstructure"
+      ],
+      "category": "morphology",
+      "status": "candidate",
+      "source_sheets": [
+        "备份"
+      ],
+      "notes": [],
+      "source_cells": [
+        "备份!D48"
+      ]
+    },
+    {
+      "term_id": "fatigue_crack",
+      "canonical_term": "fatigue_crack",
+      "aliases": [
+        "crack propagation",
+        "fatigue crack",
+        "fatigue crack propagation",
+        "fatigue cracking"
+      ],
+      "category": "mechanism_or_defect",
+      "status": "candidate",
+      "source_sheets": [
+        "备份"
+      ],
+      "notes": [],
+      "source_cells": [
+        "备份!D118"
+      ]
+    },
+    {
+      "term_id": "fatigue_striation",
+      "canonical_term": "fatigue_striation",
+      "aliases": [
+        "fatigue striation",
+        "fatigue stripe",
+        "fatigue stripes",
+        "striations"
+      ],
+      "category": "unclassified",
+      "status": "candidate",
+      "source_sheets": [
+        "备份"
+      ],
+      "notes": [],
+      "source_cells": [
+        "备份!D117"
+      ]
+    },
+    {
+      "term_id": "fine_alpha",
+      "canonical_term": "fine_alpha",
+      "aliases": [
+        "fine alpha",
+        "fine secondary α",
+        "fine α",
+        "fine α lamellae",
+        "fine α phase",
+        "fine α plates"
+      ],
+      "category": "phase_or_constituent",
+      "status": "candidate",
+      "source_sheets": [
+        "备份"
+      ],
+      "notes": [],
+      "source_cells": [
+        "备份!D58"
+      ]
+    },
+    {
+      "term_id": "fine_beta_grain",
+      "canonical_term": "fine_beta_grain",
+      "aliases": [
+        "fine beta grain",
+        "fine prior β grain",
+        "fine β grain",
+        "refined β grain"
+      ],
+      "category": "phase_or_constituent",
+      "status": "candidate",
+      "source_sheets": [
+        "备份"
+      ],
+      "notes": [],
+      "source_cells": [
+        "备份!D60"
+      ]
+    },
+    {
+      "term_id": "flattened_grain",
+      "canonical_term": "flattened_grain",
+      "aliases": [
+        "flattened grain",
+        "flattened prior β grain",
+        "pancake grain",
+        "pancaked β grain"
+      ],
+      "category": "unclassified",
+      "status": "candidate",
+      "source_sheets": [
+        "备份"
+      ],
+      "notes": [],
+      "source_cells": [
+        "备份!D83"
+      ]
+    },
+    {
+      "term_id": "fully_lamellar_microstructure",
+      "canonical_term": "fully_lamellar_microstructure",
+      "aliases": [
+        "FL microstructure",
+        "full lamellar microstructure",
+        "fully lamellar microstructure",
+        "lamellar colony microstructure"
+      ],
+      "category": "morphology",
+      "status": "candidate",
+      "source_sheets": [
+        "备份"
+      ],
+      "notes": [],
+      "source_cells": [
+        "备份!D53"
+      ]
+    },
+    {
+      "term_id": "globular_alpha",
+      "canonical_term": "globular_alpha",
+      "aliases": [
+        "equiaxed α",
+        "globular alpha",
+        "globular α",
+        "globularized α",
+        "rounded α",
+        "spherical α",
+        "spheroidized α"
+      ],
+      "category": "morphology",
+      "status": "approved",
+      "source_sheets": [
+        "备份",
+        "精选"
+      ],
+      "notes": [],
+      "source_cells": [
+        "精选!A13",
+        "备份!D19"
+      ]
+    },
+    {
+      "term_id": "globularization",
+      "canonical_term": "globularization",
+      "aliases": [
+        "globularisation",
+        "globularization",
+        "lamellae globularization",
+        "spheroidisation",
+        "spheroidization",
+        "α globularization"
+      ],
+      "category": "morphology",
+      "status": "candidate",
+      "source_sheets": [
+        "备份"
+      ],
+      "notes": [],
+      "source_cells": [
+        "备份!D86"
+      ]
+    },
+    {
+      "term_id": "grain_boundary",
+      "canonical_term": "grain_boundary",
+      "aliases": [
+        "GB",
+        "crystal boundary",
+        "grain boundaries",
+        "grain boundary"
+      ],
+      "category": "spatial_feature",
+      "status": "candidate",
+      "source_sheets": [
+        "备份"
+      ],
+      "notes": [],
+      "source_cells": [
+        "备份!D75"
+      ]
+    },
+    {
+      "term_id": "grain_boundary_alpha",
+      "canonical_term": "grain_boundary_alpha",
+      "aliases": [
+        "continuous grain boundary α",
+        "discontinuous grain boundary α",
+        "grain boundary α",
+        "grain-boundary alpha",
+        "αGB"
+      ],
+      "category": "spatial_feature",
+      "status": "candidate",
+      "source_sheets": [
+        "备份"
+      ],
+      "notes": [],
+      "source_cells": [
+        "备份!D15"
+      ]
+    },
+    {
+      "term_id": "grain_boundary_misorientation",
+      "canonical_term": "grain_boundary_misorientation",
+      "aliases": [
+        "grain boundary misorientation",
+        "misorientation",
+        "misorientation angle"
+      ],
+      "category": "spatial_feature",
+      "status": "candidate",
+      "source_sheets": [
+        "备份"
+      ],
+      "notes": [],
+      "source_cells": [
+        "备份!D137"
+      ]
+    },
+    {
+      "term_id": "grain_size",
+      "canonical_term": "grain_size",
+      "aliases": [
+        "average grain size",
+        "crystal grain size",
+        "grain size",
+        "mean grain size"
+      ],
+      "category": "unclassified",
+      "status": "candidate",
+      "source_sheets": [
+        "备份"
+      ],
+      "notes": [],
+      "source_cells": [
+        "备份!D72"
+      ]
+    },
+    {
+      "term_id": "habit_plane",
+      "canonical_term": "habit_plane",
+      "aliases": [
+        "habit plane",
+        "martensite habit plane",
+        "precipitate habit plane",
+        "α habit plane"
+      ],
+      "category": "unclassified",
+      "status": "candidate",
+      "source_sheets": [
+        "备份"
+      ],
+      "notes": [],
+      "source_cells": [
+        "备份!D154"
+      ]
+    },
+    {
+      "term_id": "heat_affected_zone",
+      "canonical_term": "heat_affected_zone",
+      "aliases": [
+        "HAZ",
+        "heat affected zone",
+        "heat-affected zone"
+      ],
+      "category": "unclassified",
+      "status": "candidate",
+      "source_sheets": [
+        "备份"
+      ],
+      "notes": [],
+      "source_cells": [
+        "备份!D123"
+      ]
+    },
+    {
+      "term_id": "heterogeneous_microstructure",
+      "canonical_term": "heterogeneous_microstructure",
+      "aliases": [
+        "heterogeneous microstructure",
+        "inhomogeneous microstructure",
+        "mixed microstructure",
+        "non-uniform microstructure"
+      ],
+      "category": "unclassified",
+      "status": "candidate",
+      "source_sheets": [
+        "备份"
+      ],
+      "notes": [],
+      "source_cells": [
+        "备份!D56"
+      ]
+    },
+    {
+      "term_id": "high_angle_grain_boundary",
+      "canonical_term": "high_angle_grain_boundary",
+      "aliases": [
+        "HAGB",
+        "high angle boundary",
+        "high misorientation boundary",
+        "high-angle grain boundary"
+      ],
+      "category": "spatial_feature",
+      "status": "candidate",
+      "source_sheets": [
+        "备份"
+      ],
+      "notes": [],
+      "source_cells": [
+        "备份!D77"
+      ]
+    },
+    {
+      "term_id": "high_resolution_tem",
+      "canonical_term": "high_resolution_tem",
+      "aliases": [
+        "HRTEM",
+        "high resolution transmission electron microscopy",
+        "high-resolution TEM"
+      ],
+      "category": "unclassified",
+      "status": "candidate",
+      "source_sheets": [
+        "备份"
+      ],
+      "notes": [],
+      "source_cells": [
+        "备份!D146"
+      ]
+    },
+    {
+      "term_id": "inclusion",
+      "canonical_term": "inclusion",
+      "aliases": [
+        "brittle inclusion",
+        "impurity particle",
+        "inclusion",
+        "inclusions",
+        "nonmetallic inclusion",
+        "oxide inclusion"
+      ],
+      "category": "unclassified",
+      "status": "candidate",
+      "source_sheets": [
+        "备份"
+      ],
+      "notes": [],
+      "source_cells": [
+        "备份!D43"
+      ]
+    },
+    {
+      "term_id": "incoherent_precipitate",
+      "canonical_term": "incoherent_precipitate",
+      "aliases": [
+        "incoherent interface precipitate",
+        "incoherent particle",
+        "incoherent precipitate"
+      ],
+      "category": "unclassified",
+      "status": "candidate",
+      "source_sheets": [
+        "备份"
+      ],
+      "notes": [],
+      "source_cells": [
+        "备份!D151"
+      ]
+    },
+    {
+      "term_id": "intergranular_fracture",
+      "canonical_term": "intergranular_fracture",
+      "aliases": [
+        "fracture along grain boundaries",
+        "grain-boundary fracture",
+        "intergranular cracking",
+        "intergranular fracture"
+      ],
+      "category": "unclassified",
+      "status": "candidate",
+      "source_sheets": [
+        "备份"
+      ],
+      "notes": [],
+      "source_cells": [
+        "备份!D113"
+      ]
+    },
+    {
+      "term_id": "intermetallic_phase",
+      "canonical_term": "intermetallic_phase",
+      "aliases": [
+        "IMC",
+        "intermetallic",
+        "intermetallic compound",
+        "second phase",
+        "second-phase particle"
+      ],
+      "category": "phase_or_constituent",
+      "status": "candidate",
+      "source_sheets": [
+        "备份"
+      ],
+      "notes": [],
+      "source_cells": [
+        "备份!D37"
+      ]
+    },
+    {
+      "term_id": "inverse_pole_figure",
+      "canonical_term": "inverse_pole_figure",
+      "aliases": [
+        "IPF",
+        "IPF map",
+        "inverse pole figure",
+        "inverse pole figure map"
+      ],
+      "category": "unclassified",
+      "status": "candidate",
+      "source_sheets": [
+        "备份"
+      ],
+      "notes": [],
+      "source_cells": [
+        "备份!D141"
+      ]
+    },
+    {
+      "term_id": "ipf_color_region",
+      "canonical_term": "ipf_color_region",
+      "aliases": [
+        "IPF color region",
+        "IPF-colored grains",
+        "inverse pole figure color",
+        "orientation color"
+      ],
+      "category": "unclassified",
+      "status": "candidate",
+      "source_sheets": [
+        "备份"
+      ],
+      "notes": [],
+      "source_cells": [
+        "备份!D135"
+      ]
+    },
+    {
+      "term_id": "kam_high_region",
+      "canonical_term": "kam_high_region",
+      "aliases": [
+        "KAM concentration",
+        "high KAM region",
+        "high local misorientation",
+        "strain concentration"
+      ],
+      "category": "unclassified",
+      "status": "candidate",
+      "source_sheets": [
+        "备份"
+      ],
+      "notes": [],
+      "source_cells": [
+        "备份!D136"
+      ]
+    },
+    {
+      "term_id": "kink_band",
+      "canonical_term": "kink_band",
+      "aliases": [
+        "kink band",
+        "kink bands",
+        "kinked lamellae",
+        "kinked α lamellae"
+      ],
+      "category": "unclassified",
+      "status": "candidate",
+      "source_sheets": [
+        "备份"
+      ],
+      "notes": [],
+      "source_cells": [
+        "备份!D95"
+      ]
+    },
+    {
+      "term_id": "lamellar_alpha",
+      "canonical_term": "lamellar_alpha",
+      "aliases": [
+        "lamella α",
+        "lamellar alpha",
+        "lamellar α",
+        "plate α",
+        "plate-like α",
+        "α lamella",
+        "α lamellae",
+        "α plates"
+      ],
+      "category": "morphology",
+      "status": "approved",
+      "source_sheets": [
+        "备份",
+        "精选"
+      ],
+      "notes": [],
+      "source_cells": [
+        "精选!A27",
+        "备份!D20"
+      ]
+    },
+    {
+      "term_id": "lamellar_alpha_fraction",
+      "canonical_term": "lamellar_alpha_fraction",
+      "aliases": [
+        "area fraction of lamellar α",
+        "lamellar α fraction",
+        "volume fraction of αl",
+        "αl fraction"
+      ],
+      "category": "morphology",
+      "status": "candidate",
+      "source_sheets": [
+        "备份"
+      ],
+      "notes": [],
+      "source_cells": [
+        "备份!D67"
+      ]
+    },
+    {
+      "term_id": "lamellar_microstructure",
+      "canonical_term": "lamellar_microstructure",
+      "aliases": [
+        "colony lamellar structure",
+        "full lamellar",
+        "fully lamellar",
+        "lamellar microstructure",
+        "lamellar structure"
+      ],
+      "category": "morphology",
+      "status": "candidate",
+      "source_sheets": [
+        "备份"
+      ],
+      "notes": [],
+      "source_cells": [
+        "备份!D47"
+      ]
+    },
+    {
+      "term_id": "lath_martensite",
+      "canonical_term": "lath_martensite",
+      "aliases": [
+        "lath martensite",
+        "lath α′",
+        "martensitic lath",
+        "α′ lath"
+      ],
+      "category": "morphology",
+      "status": "candidate",
+      "source_sheets": [
+        "备份"
+      ],
+      "notes": [],
+      "source_cells": [
+        "备份!D62"
+      ]
+    },
+    {
+      "term_id": "lattice_fringe",
+      "canonical_term": "lattice_fringe",
+      "aliases": [
+        "atomic lattice fringe",
+        "crystal lattice fringe",
+        "lattice fringe",
+        "lattice fringes"
+      ],
+      "category": "unclassified",
+      "status": "candidate",
+      "source_sheets": [
+        "备份"
+      ],
+      "notes": [],
+      "source_cells": [
+        "备份!D147"
+      ]
+    },
+    {
+      "term_id": "low_angle_grain_boundary",
+      "canonical_term": "low_angle_grain_boundary",
+      "aliases": [
+        "LAGB",
+        "low angle boundary",
+        "low-angle grain boundary",
+        "subgrain boundary"
+      ],
+      "category": "spatial_feature",
+      "status": "candidate",
+      "source_sheets": [
+        "备份"
+      ],
+      "notes": [],
+      "source_cells": [
+        "备份!D78"
+      ]
+    },
+    {
+      "term_id": "martensitic_alpha",
+      "canonical_term": "martensitic_alpha",
+      "aliases": [
+        "martensite α",
+        "martensitic microstructure",
+        "martensitic structure",
+        "martensitic α",
+        "α martensite"
+      ],
+      "category": "phase_or_constituent",
+      "status": "candidate",
+      "source_sheets": [
+        "备份"
+      ],
+      "notes": [],
+      "source_cells": [
+        "备份!D29"
+      ]
+    },
+    {
+      "term_id": "martensitic_microstructure",
+      "canonical_term": "martensitic_microstructure",
+      "aliases": [
+        "acicular martensite",
+        "martensite microstructure",
+        "martensitic microstructure",
+        "α′ martensitic structure"
+      ],
+      "category": "unclassified",
+      "status": "candidate",
+      "source_sheets": [
+        "备份"
+      ],
+      "notes": [],
+      "source_cells": [
+        "备份!D49"
+      ]
+    },
+    {
+      "term_id": "massive_alpha",
+      "canonical_term": "massive_alpha",
+      "aliases": [
+        "massive alpha",
+        "massive transformation α",
+        "massive transformed α",
+        "massive α"
+      ],
+      "category": "phase_or_constituent",
+      "status": "candidate",
+      "source_sheets": [
+        "备份"
+      ],
+      "notes": [],
+      "source_cells": [
+        "备份!D32"
+      ]
+    },
+    {
+      "term_id": "melt_pool",
+      "canonical_term": "melt_pool",
+      "aliases": [
+        "MPB",
+        "melt pool",
+        "melt pool boundary",
+        "melt-pool boundary",
+        "molten pool"
+      ],
+      "category": "unclassified",
+      "status": "candidate",
+      "source_sheets": [
+        "备份"
+      ],
+      "notes": [],
+      "source_cells": [
+        "备份!D124"
+      ]
+    },
+    {
+      "term_id": "microcrack",
+      "canonical_term": "microcrack",
+      "aliases": [
+        "crack initiation",
+        "micro-crack",
+        "microcrack",
+        "secondary crack",
+        "small crack"
+      ],
+      "category": "mechanism_or_defect",
+      "status": "candidate",
+      "source_sheets": [
+        "备份"
+      ],
+      "notes": [],
+      "source_cells": [
+        "备份!D107"
+      ]
+    },
+    {
+      "term_id": "mixed_microstructure",
+      "canonical_term": "mixed_microstructure",
+      "aliases": [
+        "heterogeneous microstructure",
+        "mixed lamellar/equiaxed structure",
+        "mixed microstructure",
+        "mixed α morphology"
+      ],
+      "category": "unclassified",
+      "status": "candidate",
+      "source_sheets": [
+        "备份"
+      ],
+      "notes": [],
+      "source_cells": [
+        "备份!D55"
+      ]
+    },
+    {
+      "term_id": "mud_texture_intensity",
+      "canonical_term": "mud_texture_intensity",
+      "aliases": [
+        "MUD",
+        "maximum intensity",
+        "multiples of uniform density",
+        "texture intensity"
+      ],
+      "category": "unclassified",
+      "status": "candidate",
+      "source_sheets": [
+        "备份"
+      ],
+      "notes": [],
+      "source_cells": [
+        "备份!D142"
+      ]
+    },
+    {
+      "term_id": "nanoscale_precipitate",
+      "canonical_term": "nanoscale_precipitate",
+      "aliases": [
+        "fine precipitate",
+        "nano precipitate",
+        "nanoprecipitate",
+        "nanoscale precipitate"
+      ],
+      "category": "unclassified",
+      "status": "candidate",
+      "source_sheets": [
+        "备份"
+      ],
+      "notes": [],
+      "source_cells": [
+        "备份!D149"
+      ]
+    },
+    {
+      "term_id": "near_equiaxed_microstructure",
+      "canonical_term": "near_equiaxed_microstructure",
+      "aliases": [
+        "near-equiaxed microstructure",
+        "nearly equiaxed microstructure",
+        "quasi-equiaxed microstructure"
+      ],
+      "category": "morphology",
+      "status": "candidate",
+      "source_sheets": [
+        "备份"
+      ],
+      "notes": [],
+      "source_cells": [
+        "备份!D54"
+      ]
+    },
+    {
+      "term_id": "needle_like_alpha",
+      "canonical_term": "needle_like_alpha",
+      "aliases": [
+        "acicular α",
+        "needle α",
+        "needle-like α",
+        "needle-shaped α",
+        "needlelike α"
+      ],
+      "category": "morphology",
+      "status": "candidate",
+      "source_sheets": [
+        "备份"
+      ],
+      "notes": [
+        "针状 α 相",
+        "针状α"
+      ],
+      "source_cells": [
+        "备份!D24"
+      ]
+    },
+    {
+      "term_id": "omega_phase",
+      "canonical_term": "omega_phase",
+      "aliases": [
+        "athermal ω",
+        "isothermal ω",
+        "nanoscale ω",
+        "omega",
+        "omega phase",
+        "ω",
+        "ω phase"
+      ],
+      "category": "phase_or_constituent",
+      "status": "candidate",
+      "source_sheets": [
+        "备份"
+      ],
+      "notes": [],
+      "source_cells": [
+        "备份!D34"
+      ]
+    },
+    {
+      "term_id": "orientation_cluster",
+      "canonical_term": "orientation_cluster",
+      "aliases": [
+        "crystallographic cluster",
+        "orientation cluster",
+        "similarly oriented region",
+        "texture cluster"
+      ],
+      "category": "unclassified",
+      "status": "candidate",
+      "source_sheets": [
+        "备份"
+      ],
+      "notes": [],
+      "source_cells": [
+        "备份!D131"
+      ]
+    },
+    {
+      "term_id": "oxide_layer",
+      "canonical_term": "oxide_layer",
+      "aliases": [
+        "oxidation layer",
+        "oxide layer",
+        "oxide scale",
+        "oxygen-enriched layer",
+        "surface oxide"
+      ],
+      "category": "unclassified",
+      "status": "candidate",
+      "source_sheets": [
+        "备份"
+      ],
+      "notes": [],
+      "source_cells": [
+        "备份!D120"
+      ]
+    },
+    {
+      "term_id": "oxide_particle",
+      "canonical_term": "oxide_particle",
+      "aliases": [
+        "Al2O3 inclusion",
+        "TiO2",
+        "oxide",
+        "oxide inclusion",
+        "oxide particle",
+        "oxides"
+      ],
+      "category": "unclassified",
+      "status": "candidate",
+      "source_sheets": [
+        "备份"
+      ],
+      "notes": [],
+      "source_cells": [
+        "备份!D42"
+      ]
+    },
+    {
+      "term_id": "oxygen_enriched_alpha_case",
+      "canonical_term": "oxygen_enriched_alpha_case",
+      "aliases": [
+        "alpha case",
+        "oxygen enriched layer",
+        "oxygen-enriched α",
+        "oxygen-rich α layer",
+        "α case"
+      ],
+      "category": "phase_or_constituent",
+      "status": "candidate",
+      "source_sheets": [
+        "备份"
+      ],
+      "notes": [],
+      "source_cells": [
+        "备份!D121"
+      ]
+    },
+    {
+      "term_id": "phase_boundary",
+      "canonical_term": "phase_boundary",
+      "aliases": [
+        "interphase boundary",
+        "phase boundary",
+        "α-β interface",
+        "α/β boundary",
+        "α/β interface"
+      ],
+      "category": "spatial_feature",
+      "status": "candidate",
+      "source_sheets": [
+        "备份"
+      ],
+      "notes": [],
+      "source_cells": [
+        "备份!D73"
+      ]
+    },
+    {
+      "term_id": "phase_map_alpha",
+      "canonical_term": "phase_map_alpha",
+      "aliases": [
+        "EBSD α phase map",
+        "alpha phase map",
+        "α phase map"
+      ],
+      "category": "phase_or_constituent",
+      "status": "candidate",
+      "source_sheets": [
+        "备份"
+      ],
+      "notes": [],
+      "source_cells": [
+        "备份!D138"
+      ]
+    },
+    {
+      "term_id": "phase_map_beta",
+      "canonical_term": "phase_map_beta",
+      "aliases": [
+        "EBSD β phase map",
+        "beta phase map",
+        "β phase map"
+      ],
+      "category": "phase_or_constituent",
+      "status": "candidate",
+      "source_sheets": [
+        "备份"
+      ],
+      "notes": [],
+      "source_cells": [
+        "备份!D139"
+      ]
+    },
+    {
+      "term_id": "planar_slip",
+      "canonical_term": "planar_slip",
+      "aliases": [
+        "localized planar slip",
+        "planar dislocation slip",
+        "planar slip",
+        "slip localization"
+      ],
+      "category": "mechanism_or_defect",
+      "status": "candidate",
+      "source_sheets": [
+        "备份"
+      ],
+      "notes": [],
+      "source_cells": [
+        "备份!D104"
+      ]
+    },
+    {
+      "term_id": "plate_martensite",
+      "canonical_term": "plate_martensite",
+      "aliases": [
+        "martensite plate",
+        "plate martensite",
+        "plate-like martensite",
+        "α′ plate"
+      ],
+      "category": "phase_or_constituent",
+      "status": "candidate",
+      "source_sheets": [
+        "备份"
+      ],
+      "notes": [],
+      "source_cells": [
+        "备份!D63"
+      ]
+    },
+    {
+      "term_id": "pole_figure",
+      "canonical_term": "pole_figure",
+      "aliases": [
+        "PF",
+        "pole figure",
+        "texture pole figure",
+        "{0002} pole figure",
+        "{10-10} pole figure"
+      ],
+      "category": "unclassified",
+      "status": "candidate",
+      "source_sheets": [
+        "备份"
+      ],
+      "notes": [],
+      "source_cells": [
+        "备份!D140"
+      ]
+    },
+    {
+      "term_id": "precipitate",
+      "canonical_term": "precipitate",
+      "aliases": [
+        "dispersed precipitates",
+        "fine particles",
+        "nanoscale precipitates",
+        "particle",
+        "particles",
+        "precipitate",
+        "precipitates"
+      ],
+      "category": "unclassified",
+      "status": "candidate",
+      "source_sheets": [
+        "备份"
+      ],
+      "notes": [],
+      "source_cells": [
+        "备份!D38"
+      ]
+    },
+    {
+      "term_id": "precipitate_free_zone",
+      "canonical_term": "precipitate_free_zone",
+      "aliases": [
+        "PFZ",
+        "precipitate free zone",
+        "precipitate-free zone"
+      ],
+      "category": "unclassified",
+      "status": "candidate",
+      "source_sheets": [
+        "备份"
+      ],
+      "notes": [],
+      "source_cells": [
+        "备份!D148"
+      ]
+    },
+    {
+      "term_id": "primary_alpha",
+      "canonical_term": "primary_alpha",
+      "aliases": [
+        "equiaxed primary α",
+        "primary alpha",
+        "primary α",
+        "primary α grains",
+        "primary α phase",
+        "α primary",
+        "α_p",
+        "αp",
+        "αp phase"
+      ],
+      "category": "phase_or_constituent",
+      "status": "approved",
+      "source_sheets": [
+        "备份",
+        "精选"
+      ],
+      "notes": [],
+      "source_cells": [
+        "精选!A24",
+        "备份!D7"
+      ]
+    },
+    {
+      "term_id": "primary_alpha_fraction",
+      "canonical_term": "primary_alpha_fraction",
+      "aliases": [
+        "fraction of primary α",
+        "primary α fraction",
+        "volume fraction of αp",
+        "αp area fraction",
+        "αp fraction"
+      ],
+      "category": "phase_or_constituent",
+      "status": "candidate",
+      "source_sheets": [
+        "备份"
+      ],
+      "notes": [],
+      "source_cells": [
+        "备份!D66"
+      ]
+    },
+    {
+      "term_id": "primary_alpha_size",
+      "canonical_term": "primary_alpha_size",
+      "aliases": [
+        "equiaxed α size",
+        "primary α grain size",
+        "primary α size",
+        "αp grain size",
+        "αp size"
+      ],
+      "category": "phase_or_constituent",
+      "status": "candidate",
+      "source_sheets": [
+        "备份"
+      ],
+      "notes": [],
+      "source_cells": [
+        "备份!D71"
+      ]
+    },
+    {
+      "term_id": "prior_beta",
+      "canonical_term": "prior_beta",
+      "aliases": [
+        "original beta",
+        "original β",
+        "parent beta",
+        "parent β",
+        "prior beta",
+        "prior β",
+        "prior β grain",
+        "β grain before transformation"
+      ],
+      "category": "phase_or_constituent",
+      "status": "approved",
+      "source_sheets": [
+        "备份",
+        "精选"
+      ],
+      "notes": [],
+      "source_cells": [
+        "精选!A8",
+        "备份!D12"
+      ]
+    },
+    {
+      "term_id": "prior_beta_grain_boundary",
+      "canonical_term": "prior_beta_grain_boundary",
+      "aliases": [
+        "PBG",
+        "PβGB",
+        "original β grain boundary",
+        "prior β grain boundary",
+        "prior-beta grain boundary",
+        "β boundary",
+        "β grain boundary"
+      ],
+      "category": "spatial_feature",
+      "status": "approved",
+      "source_sheets": [
+        "备份",
+        "精选"
+      ],
+      "notes": [],
+      "source_cells": [
+        "精选!A9",
+        "备份!D13"
+      ]
+    },
+    {
+      "term_id": "prior_beta_grain_size",
+      "canonical_term": "prior_beta_grain_size",
+      "aliases": [
+        "original β grain size",
+        "parent β grain size",
+        "prior β grain size",
+        "prior-beta grain size",
+        "β grain size"
+      ],
+      "category": "phase_or_constituent",
+      "status": "candidate",
+      "source_sheets": [
+        "备份"
+      ],
+      "notes": [],
+      "source_cells": [
+        "备份!D70"
+      ]
+    },
+    {
+      "term_id": "prismatic_texture",
+      "canonical_term": "prismatic_texture",
+      "aliases": [
+        "prismatic pole texture",
+        "prismatic texture",
+        "{10-10} texture"
+      ],
+      "category": "unclassified",
+      "status": "candidate",
+      "source_sheets": [
+        "备份"
+      ],
+      "notes": [],
+      "source_cells": [
+        "备份!D134"
+      ]
+    },
+    {
+      "term_id": "quasi_cleavage",
+      "canonical_term": "quasi_cleavage",
+      "aliases": [
+        "quasi cleavage",
+        "quasi-cleavage",
+        "quasi-cleavage facet",
+        "quasi-cleavage fracture"
+      ],
+      "category": "unclassified",
+      "status": "candidate",
+      "source_sheets": [
+        "备份"
+      ],
+      "notes": [],
+      "source_cells": [
+        "备份!D112"
+      ]
+    },
+    {
+      "term_id": "recovery",
+      "canonical_term": "recovery",
+      "aliases": [
+        "DRV",
+        "dynamic recovery",
+        "recovered structure",
+        "recovery"
+      ],
+      "category": "unclassified",
+      "status": "candidate",
+      "source_sheets": [
+        "备份"
+      ],
+      "notes": [],
+      "source_cells": [
+        "备份!D91"
+      ]
+    },
+    {
+      "term_id": "recrystallization",
+      "canonical_term": "recrystallization",
+      "aliases": [
+        "recrystallisation",
+        "recrystallization",
+        "recrystallized microstructure",
+        "recrystallized structure"
+      ],
+      "category": "unclassified",
+      "status": "candidate",
+      "source_sheets": [
+        "备份"
+      ],
+      "notes": [],
+      "source_cells": [
+        "备份!D90"
+      ]
+    },
+    {
+      "term_id": "recrystallized_grain",
+      "canonical_term": "recrystallized_grain",
+      "aliases": [
+        "new grain",
+        "recrystallization grain",
+        "recrystallized grain",
+        "recrystallized α grain"
+      ],
+      "category": "unclassified",
+      "status": "candidate",
+      "source_sheets": [
+        "备份"
+      ],
+      "notes": [],
+      "source_cells": [
+        "备份!D80"
+      ]
+    },
+    {
+      "term_id": "refinement",
+      "canonical_term": "refinement",
+      "aliases": [
+        "grain refinement",
+        "refined microstructure",
+        "refined α",
+        "refined β grains",
+        "refinement"
+      ],
+      "category": "unclassified",
+      "status": "candidate",
+      "source_sheets": [
+        "备份"
+      ],
+      "notes": [],
+      "source_cells": [
+        "备份!D89"
+      ]
+    },
+    {
+      "term_id": "residual_stress_feature",
+      "canonical_term": "residual_stress_feature",
+      "aliases": [
+        "deformation contrast",
+        "residual stress feature",
+        "strain contrast",
+        "stress-induced contrast"
+      ],
+      "category": "unclassified",
+      "status": "candidate",
+      "source_sheets": [
+        "备份"
+      ],
+      "notes": [],
+      "source_cells": [
+        "备份!D129"
+      ]
+    },
+    {
+      "term_id": "retained_beta",
+      "canonical_term": "retained_beta",
+      "aliases": [
+        "residual beta",
+        "residual β",
+        "residual β phase",
+        "retained beta",
+        "retained β",
+        "retained β phase",
+        "β_r",
+        "βr"
+      ],
+      "category": "phase_or_constituent",
+      "status": "approved",
+      "source_sheets": [
+        "备份",
+        "精选"
+      ],
+      "notes": [],
+      "source_cells": [
+        "精选!A7",
+        "备份!D11"
+      ]
+    },
+    {
+      "term_id": "second_phase_particle",
+      "canonical_term": "second_phase_particle",
+      "aliases": [
+        "particles",
+        "precipitates",
+        "second phase",
+        "second phase particle",
+        "second-phase particle",
+        "secondary phase particle"
+      ],
+      "category": "phase_or_constituent",
+      "status": "candidate",
+      "source_sheets": [
+        "备份"
+      ],
+      "notes": [],
+      "source_cells": [
+        "备份!D39"
+      ]
+    },
+    {
+      "term_id": "secondary_alpha",
+      "canonical_term": "secondary_alpha",
+      "aliases": [
+        "fine secondary α",
+        "secondary alpha",
+        "secondary α",
+        "secondary α phase",
+        "transformed secondary α",
+        "α_s",
+        "α_sec",
+        "αs",
+        "αsec"
+      ],
+      "category": "phase_or_constituent",
+      "status": "approved",
+      "source_sheets": [
+        "备份",
+        "精选"
+      ],
+      "notes": [],
+      "source_cells": [
+        "精选!A5",
+        "备份!D8"
+      ]
+    },
+    {
+      "term_id": "secondary_crack",
+      "canonical_term": "secondary_crack",
+      "aliases": [
+        "branch crack",
+        "branched crack",
+        "secondary crack",
+        "secondary cracks"
+      ],
+      "category": "mechanism_or_defect",
+      "status": "candidate",
+      "source_sheets": [
+        "备份"
+      ],
+      "notes": [],
+      "source_cells": [
+        "备份!D108"
+      ]
+    },
+    {
+      "term_id": "selected_area_diffraction",
+      "canonical_term": "selected_area_diffraction",
+      "aliases": [
+        "SAED",
+        "diffraction pattern",
+        "selected area electron diffraction",
+        "selected-area diffraction pattern"
+      ],
+      "category": "unclassified",
+      "status": "candidate",
+      "source_sheets": [
+        "备份"
+      ],
+      "notes": [],
+      "source_cells": [
+        "备份!D145"
+      ]
+    },
+    {
+      "term_id": "semi_coherent_precipitate",
+      "canonical_term": "semi_coherent_precipitate",
+      "aliases": [
+        "semi coherent interface",
+        "semi-coherent precipitate",
+        "semicoherent precipitate"
+      ],
+      "category": "unclassified",
+      "status": "candidate",
+      "source_sheets": [
+        "备份"
+      ],
+      "notes": [],
+      "source_cells": [
+        "备份!D152"
+      ]
+    },
+    {
+      "term_id": "shear_band",
+      "canonical_term": "shear_band",
+      "aliases": [
+        "ASB",
+        "adiabatic shear band",
+        "localized shear band",
+        "shear band",
+        "shear bands"
+      ],
+      "category": "unclassified",
+      "status": "candidate",
+      "source_sheets": [
+        "备份"
+      ],
+      "notes": [],
+      "source_cells": [
+        "备份!D94"
+      ]
+    },
+    {
+      "term_id": "silicide",
+      "canonical_term": "silicide",
+      "aliases": [
+        "(Ti",
+        "S1",
+        "S2",
+        "Ti silicide",
+        "Ti5Si3",
+        "Zr)5Si3",
+        "silicide",
+        "silicides",
+        "titanium silicide"
+      ],
+      "category": "unclassified",
+      "status": "candidate",
+      "source_sheets": [
+        "备份"
+      ],
+      "notes": [],
+      "source_cells": [
+        "备份!D36"
+      ]
+    },
+    {
+      "term_id": "slip_band",
+      "canonical_term": "slip_band",
+      "aliases": [
+        "deformation band",
+        "localized slip band",
+        "planar slip",
+        "slip band",
+        "slip bands",
+        "slip trace",
+        "slip traces"
+      ],
+      "category": "mechanism_or_defect",
+      "status": "approved",
+      "source_sheets": [
+        "备份",
+        "精选"
+      ],
+      "notes": [],
+      "source_cells": [
+        "精选!A34",
+        "备份!D92"
+      ]
+    },
+    {
+      "term_id": "spheroidization",
+      "canonical_term": "spheroidization",
+      "aliases": [
+        "globularization",
+        "lamellar α spheroidization",
+        "spheroidisation",
+        "spheroidization",
+        "α spheroidization"
+      ],
+      "category": "unclassified",
+      "status": "candidate",
+      "source_sheets": [
+        "备份"
+      ],
+      "notes": [],
+      "source_cells": [
+        "备份!D87"
+      ]
+    },
+    {
+      "term_id": "stacking_fault",
+      "canonical_term": "stacking_fault",
+      "aliases": [
+        "SF",
+        "faulted region",
+        "stacking fault",
+        "stacking faults"
+      ],
+      "category": "unclassified",
+      "status": "candidate",
+      "source_sheets": [
+        "备份"
+      ],
+      "notes": [],
+      "source_cells": [
+        "备份!D103"
+      ]
+    },
+    {
+      "term_id": "static_recrystallization",
+      "canonical_term": "static_recrystallization",
+      "aliases": [
+        "SRX",
+        "static recrystallization",
+        "statically recrystallized grains"
+      ],
+      "category": "unclassified",
+      "status": "candidate",
+      "source_sheets": [
+        "备份"
+      ],
+      "notes": [],
+      "source_cells": [
+        "备份!D85"
+      ]
+    },
+    {
+      "term_id": "subgrain",
+      "canonical_term": "subgrain",
+      "aliases": [
+        "cellular substructure",
+        "sub-grain",
+        "subgrain",
+        "subgrain structure",
+        "substructure"
+      ],
+      "category": "unclassified",
+      "status": "candidate",
+      "source_sheets": [
+        "备份"
+      ],
+      "notes": [],
+      "source_cells": [
+        "备份!D79"
+      ]
+    },
+    {
+      "term_id": "surface_layer",
+      "canonical_term": "surface_layer",
+      "aliases": [
+        "near-surface layer",
+        "surface affected layer",
+        "surface layer",
+        "surface zone"
+      ],
+      "category": "unclassified",
+      "status": "candidate",
+      "source_sheets": [
+        "备份"
+      ],
+      "notes": [],
+      "source_cells": [
+        "备份!D122"
+      ]
+    },
+    {
+      "term_id": "texture",
+      "canonical_term": "texture",
+      "aliases": [
+        "crystallographic texture",
+        "preferred orientation",
+        "strong texture",
+        "texture"
+      ],
+      "category": "unclassified",
+      "status": "candidate",
+      "source_sheets": [
+        "备份"
+      ],
+      "notes": [],
+      "source_cells": [
+        "备份!D132"
+      ]
+    },
+    {
+      "term_id": "transformed_beta",
+      "canonical_term": "transformed_beta",
+      "aliases": [
+        "transformed beta",
+        "transformed beta matrix",
+        "transformed β",
+        "transformed β matrix",
+        "transformed β region",
+        "β transformed matrix",
+        "β-transformed matrix",
+        "βT",
+        "β_T",
+        "β_t",
+        "βt"
+      ],
+      "category": "phase_or_constituent",
+      "status": "approved",
+      "source_sheets": [
+        "备份",
+        "精选"
+      ],
+      "notes": [],
+      "source_cells": [
+        "精选!A30",
+        "备份!D9"
+      ]
+    },
+    {
+      "term_id": "transformed_beta_matrix",
+      "canonical_term": "transformed_beta_matrix",
+      "aliases": [
+        "residual β transformed matrix",
+        "transformed beta matrix",
+        "transformed β matrix",
+        "transformed β region",
+        "β transformed matrix",
+        "βt matrix"
+      ],
+      "category": "phase_or_constituent",
+      "status": "approved",
+      "source_sheets": [
+        "备份",
+        "精选"
+      ],
+      "notes": [],
+      "source_cells": [
+        "精选!A6",
+        "备份!D10"
+      ]
+    },
+    {
+      "term_id": "transformed_microstructure",
+      "canonical_term": "transformed_microstructure",
+      "aliases": [
+        "transformed matrix",
+        "transformed microstructure",
+        "transformed β microstructure",
+        "β-transformed microstructure"
+      ],
+      "category": "unclassified",
+      "status": "candidate",
+      "source_sheets": [
+        "备份"
+      ],
+      "notes": [],
+      "source_cells": [
+        "备份!D52"
+      ]
+    },
+    {
+      "term_id": "transgranular_fracture",
+      "canonical_term": "transgranular_fracture",
+      "aliases": [
+        "crack through grains",
+        "transgranular cracking",
+        "transgranular fracture"
+      ],
+      "category": "unclassified",
+      "status": "candidate",
+      "source_sheets": [
+        "备份"
+      ],
+      "notes": [],
+      "source_cells": [
+        "备份!D114"
+      ]
+    },
+    {
+      "term_id": "trimodal_microstructure",
+      "canonical_term": "trimodal_microstructure",
+      "aliases": [
+        "primary α + lamellar α + transformed β",
+        "tri-modal",
+        "tri-modal microstructure",
+        "trimodal",
+        "trimodal microstructure",
+        "αp + αl + βt"
+      ],
+      "category": "unclassified",
+      "status": "candidate",
+      "source_sheets": [
+        "备份"
+      ],
+      "notes": [],
+      "source_cells": [
+        "备份!D45"
+      ]
+    },
+    {
+      "term_id": "trimodal_structure",
+      "canonical_term": "trimodal_structure",
+      "aliases": [],
+      "category": "microstructure_class",
+      "status": "approved",
+      "source_sheets": [
+        "精选"
+      ],
+      "notes": [],
+      "source_cells": [
+        "精选!A19"
+      ]
+    },
+    {
+      "term_id": "twin",
+      "canonical_term": "twin",
+      "aliases": [
+        "deformation twins",
+        "twin",
+        "twin bands",
+        "twin lamella",
+        "twins"
+      ],
+      "category": "mechanism_or_defect",
+      "status": "candidate",
+      "source_sheets": [
+        "备份"
+      ],
+      "notes": [],
+      "source_cells": [
+        "备份!D97"
+      ]
+    },
+    {
+      "term_id": "twin_boundary",
+      "canonical_term": "twin_boundary",
+      "aliases": [
+        "TB",
+        "coherent twin boundary",
+        "twin boundary",
+        "twinning boundary"
+      ],
+      "category": "spatial_feature",
+      "status": "candidate",
+      "source_sheets": [
+        "备份"
+      ],
+      "notes": [],
+      "source_cells": [
+        "备份!D76"
+      ]
+    },
+    {
+      "term_id": "twin_lamella",
+      "canonical_term": "twin_lamella",
+      "aliases": [
+        "deformation twin lamella",
+        "twin lamella",
+        "twin lamellae",
+        "twinning lamella"
+      ],
+      "category": "mechanism_or_defect",
+      "status": "candidate",
+      "source_sheets": [
+        "备份"
+      ],
+      "notes": [],
+      "source_cells": [
+        "备份!D153"
+      ]
+    },
+    {
+      "term_id": "variant",
+      "canonical_term": "variant",
+      "aliases": [
+        "BOR variant",
+        "crystallographic variant",
+        "variant",
+        "variant selection",
+        "α variant"
+      ],
+      "category": "unclassified",
+      "status": "candidate",
+      "source_sheets": [
+        "备份"
+      ],
+      "notes": [],
+      "source_cells": [
+        "备份!D156"
+      ]
+    },
+    {
+      "term_id": "variant_selection",
+      "canonical_term": "variant_selection",
+      "aliases": [
+        "preferential variant",
+        "selected α variant",
+        "texture variant selection",
+        "variant selection"
+      ],
+      "category": "unclassified",
+      "status": "candidate",
+      "source_sheets": [
+        "备份"
+      ],
+      "notes": [],
+      "source_cells": [
+        "备份!D157"
+      ]
+    },
+    {
+      "term_id": "void",
+      "canonical_term": "void",
+      "aliases": [
+        "cavities",
+        "cavity",
+        "micro-void",
+        "microvoid",
+        "void",
+        "voids"
+      ],
+      "category": "unclassified",
+      "status": "candidate",
+      "source_sheets": [
+        "备份"
+      ],
+      "notes": [],
+      "source_cells": [
+        "备份!D109"
+      ]
+    },
+    {
+      "term_id": "widmanstatten_alpha",
+      "canonical_term": "widmanstatten_alpha",
+      "aliases": [
+        "Widmanstatten α",
+        "Widmanstätten structure",
+        "Widmanstätten α",
+        "widmanstatten alpha",
+        "widmanstätten alpha",
+        "widmanstätten colony",
+        "αW",
+        "αWGB",
+        "α_W"
+      ],
+      "category": "phase_or_constituent",
+      "status": "candidate",
+      "source_sheets": [
+        "备份"
+      ],
+      "notes": [],
+      "source_cells": [
+        "备份!D25"
+      ]
+    },
+    {
+      "term_id": "widmanstatten_microstructure",
+      "canonical_term": "widmanstatten_microstructure",
+      "aliases": [
+        "Widmanstatten microstructure",
+        "Widmanstätten microstructure",
+        "widmanstatten structure",
+        "widmanstätten structure"
+      ],
+      "category": "unclassified",
+      "status": "candidate",
+      "source_sheets": [
+        "备份"
+      ],
+      "notes": [],
+      "source_cells": [
+        "备份!D51"
+      ]
+    },
+    {
+      "term_id": "widmanstatten_structure",
+      "canonical_term": "widmanstatten_structure",
+      "aliases": [
+        "Widmanstatten structure",
+        "Widmanstätten structure",
+        "basketweave/Widmanstätten structure",
+        "colony Widmanstätten",
+        "lamellar Widmanstätten",
+        "widmanstätten microstructure"
+      ],
+      "category": "microstructure_class",
+      "status": "approved",
+      "source_sheets": [
+        "备份",
+        "精选"
+      ],
+      "notes": [],
+      "source_cells": [
+        "精选!A17",
+        "备份!D26"
+      ]
+    }
+  ]
+}

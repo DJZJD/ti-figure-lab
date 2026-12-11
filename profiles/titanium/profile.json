@@ -1,0 +1,26 @@
+{
+  "schema_version": "paper-profile/1",
+  "id": "titanium",
+  "version": "0.1.0",
+  "display_name": "Titanium alloys",
+  "material_family": "metal",
+  "status": "active",
+  "capabilities": [
+    "paper_screening",
+    "table_mapping",
+    "reported_value_mapping",
+    "tifm_export"
+  ],
+  "contracts": {
+    "field_schema": "configs/tifm-canonical-contract.json",
+    "field_catalog": "profiles/titanium/field-catalog.json",
+    "descriptor_vocabulary": "configs/tifm-descriptor-vocabulary.json",
+    "workbook_contract": "configs/tifm-workbook-contract.json"
+  },
+  "prompts": {
+    "paper_extraction": "configs/paper-extraction.md",
+    "graph_extraction": "configs/graph-extraction.md",
+    "visual_extraction": "configs/visual-extraction.md"
+  },
+  "notes": "Compatibility profile for the existing TiFM workflow. Generic extraction remains profile-neutral."
+}

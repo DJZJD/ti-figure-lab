@@ -1,13 +1,17 @@
 {
-  "artifact_type": "allowlisted_local_source_delivery_candidate",
-  "github_published": false,
+  "artifact_type": "allowlisted_source_package",
   "private_research_data_included": false,
   "project_license_selected": false,
   "files": [
     {
       "path": ".gitignore",
-      "bytes": 162,
-      "sha256": "1426d41fa62063ce287ebfe2aba9e687810f2680ec6d8fe60abd363f9366eb50"
+      "bytes": 178,
+      "sha256": "80a70409db488bb3ae4f47c0f5dc18c842f226250c74173420ba17fa6bdf05c7"
+    },
+    {
+      "path": "CHANGELOG.md",
+      "bytes": 1501,
+      "sha256": "48e53ca3d2138b1514cc0b01b345d72c58ccc0b9d63262d57767cceb28d97004"
     },
     {
       "path": "DEMO.md",
@@ -16,8 +20,8 @@
     },
     {
       "path": "README.md",
-      "bytes": 6854,
-      "sha256": "8cbe8b87ebd47233eb4ea86e4e2a1ad275f8c12a4801b69855351124f995b9e2"
+      "bytes": 8087,
+      "sha256": "a92dd2b72d268a771ea6765c277d4b5c2cb898f44c1f39966c29729a87133df4"
     },
     {
       "path": "Start TiFigure Lab.cmd",
@@ -31,8 +35,8 @@
     },
     {
       "path": "backend/app.py",
-      "bytes": 50292,
-      "sha256": "601a6bbc475daa3f5028c4987b22a86e92c8638537fb0ed17a3f383a5965ce8b"
+      "bytes": 85211,
+      "sha256": "3503104d8ead3a0876169e68c14f707ded3e13de60ae1048a8641f64a2f65d86"
     },
     {
       "path": "backend/candidates.py",
@@ -40,9 +44,84 @@
       "sha256": "d09acf0fbd697ce8fceda7bb3ad0d3daa4e1f3e186b48c17d51ad4f4865ddb3b"
     },
     {
+      "path": "backend/controlled_labels.py",
+      "bytes": 4443,
+      "sha256": "5452732bc17af9255f724b182680c551bb62a61000442c3b27cb103138811351"
+    },
+    {
+      "path": "backend/core/__init__.py",
+      "bytes": 1004,
+      "sha256": "fd69a02e41af61d19e1b912bfed81d95f88a1ecacd4fe4e114203ea7d0f80ddb"
+    },
+    {
+      "path": "backend/core/contracts.py",
+      "bytes": 18404,
+      "sha256": "09db526389de7b5d68a9a138c67f7a0f46108ec8ba8d9eac61bed57cca7e6f6b"
+    },
+    {
+      "path": "backend/core/figure_adapter.py",
+      "bytes": 29835,
+      "sha256": "14c1231ddd418840f6da73f51b165e2a1312eff358e2c585e5d030f0d73c1747"
+    },
+    {
+      "path": "backend/core/figure_export.py",
+      "bytes": 9473,
+      "sha256": "c77f3e837d73bc78fa6caa849daacea42966f8948310edc46625ad5fe34969fc"
+    },
+    {
+      "path": "backend/core/paper_bundle.py",
+      "bytes": 4979,
+      "sha256": "936629f10a4c98480cbb27c8d5d3debc06ac8643d2211203ca1100f8a9268dea"
+    },
+    {
+      "path": "backend/core/profile_fields.py",
+      "bytes": 4806,
+      "sha256": "544f250a02895182a19ad6cc180aa16376882f9f015af1c6aaca8b2097f501d6"
+    },
+    {
+      "path": "backend/core/profiles.py",
+      "bytes": 2642,
+      "sha256": "9c37c60cfcfd439c8d9e923546c5daba026636d1b4fff58c6b13fb371269190a"
+    },
+    {
+      "path": "backend/core/records_export.py",
+      "bytes": 4009,
+      "sha256": "d85a2d84c5e5d219c0286021bd1ceba6274a44b8de1f2c328a7684092cfe3c72"
+    },
+    {
+      "path": "backend/core/table_binding.py",
+      "bytes": 19796,
+      "sha256": "556265b8ff182cf6e2985cef9d0fa4c538e688fcd5937f3a868f5990e3f8e514"
+    },
+    {
+      "path": "backend/core/table_export.py",
+      "bytes": 5448,
+      "sha256": "3978ad27e54a4b291059272028c1d84e4d85809a09d4976c81ab598130afdb75"
+    },
+    {
+      "path": "backend/curve_trace.py",
+      "bytes": 25179,
+      "sha256": "b7f3ac1389d7e9b50d00616cff12cef04fcc82a10cc879d0fc70f3970760af6c"
+    },
+    {
       "path": "backend/demo.py",
       "bytes": 2173,
       "sha256": "ca66caa28d39ce9ac234c8346ea1a2d7ef7813e98f63c4f2a590e373c0282169"
+    },
+    {
+      "path": "backend/docling_tables.py",
+      "bytes": 15770,
+      "sha256": "db61417e218204440bd19ab460c8f399ea844ea0b20e6e358b76937b40399ddb"
+    },
+    {
+      "path": "backend/figure_review.py",
+      "bytes": 10382,
+      "sha256": "77d940b93a069f08ab54a68f592d8da240c59d77f05b6f479e4dc307d2e512c2"
+    },
+    {
+      "path": "backend/figure_tasks.py",
+      "bytes": 2332,
+      "sha256": "a723334f6220c3f388f6651def08a531e8e04cfaee1354aa4a12c49e5c52cf4d"
     },
     {
       "path": "backend/geometry.py",
@@ -61,8 +140,8 @@
     },
     {
       "path": "backend/graph_refine.py",
-      "bytes": 6691,
-      "sha256": "af0196929c0ee39cd1370a92c82cfdc9a6a32c60e6878dd58fcaae1a08579c44"
+      "bytes": 6723,
+      "sha256": "d25453956b9792e3e03329efc0306164ab8f2cf27ad796cf9a9a839dfdafafb7"
     },
     {
       "path": "backend/llm_bridge.py",
@@ -75,9 +154,24 @@
       "sha256": "90877d858b8a5b5136c1eabb534cdb62eb8585250884080d371de8d0edbaaaa8"
     },
     {
+      "path": "backend/local_extraction.py",
+      "bytes": 6689,
+      "sha256": "7b0f4683ba3d0f54291b519d42e6ddf18fef22e9da1f65c153468ff447229043"
+    },
+    {
+      "path": "backend/local_figure_digitization.py",
+      "bytes": 5127,
+      "sha256": "c8b4600f82ad7b38735e1c865e331e491699db69db3dd6fb40beb1aa3cecd42f"
+    },
+    {
       "path": "backend/master_export.py",
       "bytes": 11576,
       "sha256": "88a3964e48ce58ae2152a5cc5758491f63ccd7b9801e72a31130c9f800b4442b"
+    },
+    {
+      "path": "backend/material_source.py",
+      "bytes": 2145,
+      "sha256": "f82677f3ad2c0fbdcebc21932a455aa51f88a5a0bf65db6c1f64a66a8d672477"
     },
     {
       "path": "backend/mechanical_table.py",
@@ -96,23 +190,33 @@
     },
     {
       "path": "backend/models.py",
-      "bytes": 8864,
-      "sha256": "e0271a7809a6e3a6d01a0cde8baade9953e79533b36b22bbf70fab597c7d3d84"
+      "bytes": 10448,
+      "sha256": "c49dfea99bff09da3441e6ede19088dd5ed5a7d18fa736843ff76ee08daf7987"
+    },
+    {
+      "path": "backend/paper_draft.py",
+      "bytes": 8893,
+      "sha256": "9c328aeff7f48dc4e1950cbda8e4e6a3209e1e7f63b2bdbbae6d4f23f207a7a6"
     },
     {
       "path": "backend/paper_graphs.py",
-      "bytes": 20396,
-      "sha256": "123c3386196135b961e7f24ca5c1a32c7ee7e7b2fe3e925fc8f699fa33f3cf3b"
+      "bytes": 21215,
+      "sha256": "e0b77568eee4ce5e4a44ced56c4a6659b44ab926821b239d49c04d9280f10bf1"
     },
     {
       "path": "backend/paper_jobs.py",
-      "bytes": 27441,
-      "sha256": "88ac7505aa24f7b80684abe8a9ad49e97fddbf20f8d06a6e93889f56e0bd5f22"
+      "bytes": 35510,
+      "sha256": "33e41f8221c162533ce9b220186bd84e71c173902c0bb51bccac106bcbb8ab47"
+    },
+    {
+      "path": "backend/paper_screen.py",
+      "bytes": 10195,
+      "sha256": "6b00f1176cbeee6a79b24c99b0d75b22c85b088163c74efe78553dac6cfd7b11"
     },
     {
       "path": "backend/paper_vision.py",
-      "bytes": 17621,
-      "sha256": "8a0fdca298c40591abdf374a9d50a15255c2482511d1a77cc1fd186c81e21f95"
+      "bytes": 17697,
+      "sha256": "9d8fce58fb839b51e1a1d76990d4210832223b621ab5752a0f41d52b474d708e"
     },
     {
       "path": "backend/peaks.py",
@@ -160,6 +264,21 @@
       "sha256": "6ba10e762d0f8dd54d98403a0ab3304b86f44b5df023177f6fe53df2a9527c66"
     },
     {
+      "path": "backend/table_candidate_audit.py",
+      "bytes": 12060,
+      "sha256": "cb6a85b3e2fe658edf90db7921d72251d3231a7b55f0ba96750b4015e1992318"
+    },
+    {
+      "path": "backend/table_candidate_fragments.py",
+      "bytes": 13598,
+      "sha256": "4b2e0b404e9b12031fddab4cb2d2f0b58e2bea57ecede7f73c2a3d3ecee5fc0d"
+    },
+    {
+      "path": "backend/table_candidate_review.py",
+      "bytes": 16769,
+      "sha256": "78f0130ace64dd95a9d4e942a7647428ecef7a79c174acc7f74848437c457a00"
+    },
+    {
       "path": "backend/table_evidence.py",
       "bytes": 10471,
       "sha256": "d82892d806f25ec6ded7298ade5a16302aed3b3528388aef65da8609cf63eb17"
@@ -170,24 +289,39 @@
       "sha256": "1c119e5ce254edb2242a141964cf45522b50aeb0c5d5431d353249dc1aa318e5"
     },
     {
+      "path": "backend/table_manual_entry.py",
+      "bytes": 6362,
+      "sha256": "a1cdaad9f264fe716b94b5f1e463503a50cf7e006fd01fa422b9d1fe79833046"
+    },
+    {
       "path": "backend/table_pipeline.py",
       "bytes": 12556,
       "sha256": "d147d049b78bed7848def6c703c6ed70fdb2a7e9fe3ce78a63c4066b13cc62c5"
     },
     {
+      "path": "backend/tifm_export.py",
+      "bytes": 20062,
+      "sha256": "66539625ddd460fecbb205342d40c04568619af0935449a51d6a54fdb05e6605"
+    },
+    {
+      "path": "backend/tifm_schema.py",
+      "bytes": 20290,
+      "sha256": "daa17132bc4a411e83baf15dfe20bb1bdaec5c7f8475c15dc387d8969cb87eaf"
+    },
+    {
       "path": "backend/vision_tools.py",
-      "bytes": 12660,
-      "sha256": "3e101a0f7f6d1825d9e27e7a1db205a880b5e6244c556fd83593f56293c45ec2"
+      "bytes": 13525,
+      "sha256": "cff993e3ca406558c6c8b672b6a8f7d7e831afd2096bd4af2711ed8a91ffde35"
     },
     {
       "path": "backend/xrd_binding.py",
-      "bytes": 2779,
-      "sha256": "eed67654aa7a08d9510e5f2ae38d7379fd611d150671a96b428c8afc1080d771"
+      "bytes": 8063,
+      "sha256": "7c6c561f04a1e3ca90b2398e9adc0c39065ee0a1f97cc661b76a4b06f8b8f236"
     },
     {
       "path": "backend/xrd_pixels.py",
-      "bytes": 5739,
-      "sha256": "5b8f68be701e0bc3a700d9cfaceebde3665bc38cd52150c0a0b27566ce4aabe4"
+      "bytes": 7878,
+      "sha256": "83327b633cb6b91ed0a9274b06ebab8889c9ba2d8edc40faaa93b1deec00ecbd"
     },
     {
       "path": "configs/graph-extraction.md",
@@ -210,14 +344,34 @@
       "sha256": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356"
     },
     {
+      "path": "configs/tifm-canonical-contract.json",
+      "bytes": 9146,
+      "sha256": "48837e12aafc45ac3b13da5fa9545cd8a58a764c1d433850a34da47ec7e4bc03"
+    },
+    {
+      "path": "configs/tifm-descriptor-vocabulary.json",
+      "bytes": 74147,
+      "sha256": "d186cc16474f5fde337c3baa7a93ba5fc5f673529ab766cb67fe039eed9b78b7"
+    },
+    {
+      "path": "configs/tifm-workbook-contract.json",
+      "bytes": 4057,
+      "sha256": "b2fd7fe836a597b4ce1af5bbd7aad4ac2d62a42485a99bfc0c6a0965e27ba5ee"
+    },
+    {
       "path": "configs/visual-extraction.md",
-      "bytes": 7325,
-      "sha256": "bf4f2bc775e3fce69024bdcdb4a7babba901c062abd28413583cd97dec889c1b"
+      "bytes": 7407,
+      "sha256": "0135ac89b4c8f4307d257c912a06dd5b44ff28268d8be073656b65139b74892e"
     },
     {
       "path": "docs/AUTOMATION.zh-CN.md",
-      "bytes": 4656,
-      "sha256": "158829153a8ed9c23d79168b2824b7c549230f65b30a93caea0e363256011def"
+      "bytes": 7009,
+      "sha256": "e8eca22ad43afde2871bfe6c781dbd901b5ed27665f76c4549bc1331838f9bb9"
+    },
+    {
+      "path": "docs/tifm-canonical-contract.zh-CN.md",
+      "bytes": 6327,
+      "sha256": "49d85647d9365e43e3335503234a92c0787f5c448b7dcad5d51f452b24c8147b"
     },
     {
       "path": "examples/synthetic-reference.json",
@@ -255,14 +409,24 @@
       "sha256": "76dbce0439d92c1f0c9954207484e2ccb7feaf7a4178b55898bcce9d03525127"
     },
     {
+      "path": "frontend/src/CurveTrace.tsx",
+      "bytes": 7250,
+      "sha256": "03241ccee20e5f63405932b1c4859b93ef8cc689f3061ff913d55fb67832c1b9"
+    },
+    {
       "path": "frontend/src/EvidencePlans.tsx",
       "bytes": 10077,
       "sha256": "73e716b2c3f46bd57751c0d6dea5ac6678be6efa3d613a06f357ed301d32a3ba"
     },
     {
+      "path": "frontend/src/FigureReview.tsx",
+      "bytes": 5269,
+      "sha256": "d867c8da2736ad9e78bdca2619326ec26f7f815d6134b2fcd6c62d35807686e9"
+    },
+    {
       "path": "frontend/src/GraphExtraction.tsx",
-      "bytes": 8305,
-      "sha256": "c821f845ae70fd349d5ccedd6845fe8bdec8c44c85eeb4a278c1613829b42e6a"
+      "bytes": 9313,
+      "sha256": "44871193acac5b46ac6f3af5db534de5a5ad9509c936afbc53e77befe246c349"
     },
     {
       "path": "frontend/src/GraphMapping.tsx",
@@ -291,13 +455,13 @@
     },
     {
       "path": "frontend/src/PaperJobs.tsx",
-      "bytes": 13586,
-      "sha256": "1607b80eae4e97dce2bd5c63f464db43767f0285e930f8bf7d521792c82f1893"
+      "bytes": 19376,
+      "sha256": "48a18e07702a8790b74675cff1c8b75f9798abacdbeb2412c82f8180834a23a3"
     },
     {
       "path": "frontend/src/ReportedMapping.tsx",
-      "bytes": 3331,
-      "sha256": "9cbc398c8564711156a5cdd2a69481120e929a6eaf80c6737348129398b446a0"
+      "bytes": 3352,
+      "sha256": "200659d0711091c1edefbbb92a3930914a51c2f6468fca8a0d6bc0e990b6f492"
     },
     {
       "path": "frontend/src/ReportedValues.tsx",
@@ -306,18 +470,33 @@
     },
     {
       "path": "frontend/src/TableBatches.tsx",
-      "bytes": 7912,
-      "sha256": "4586101d7707e0eb8a0f46c687d03fcfd700fa6dd2f82217ff8aee6c672c3e9e"
+      "bytes": 8076,
+      "sha256": "0619e2c3f79a6b25c45548719407c06af4ec04f91791d2a67b22a4f458694d1d"
+    },
+    {
+      "path": "frontend/src/TableCandidates.tsx",
+      "bytes": 15639,
+      "sha256": "4b5df494dad784542e68002ea86e659bcebf05ef694c0a9ddba9e293d748e8b0"
+    },
+    {
+      "path": "frontend/src/TableReview.tsx",
+      "bytes": 1174,
+      "sha256": "2597e61cb5eef00eb61a5ba5856883adb7658d380e656a71c76f247836efe314"
+    },
+    {
+      "path": "frontend/src/TableReviewExtras.tsx",
+      "bytes": 33854,
+      "sha256": "9c65334f075d0b36950015487a8fb3d65e0619b68797f06170f8e4ffe6764dc1"
     },
     {
       "path": "frontend/src/VisualExtraction.tsx",
-      "bytes": 9880,
-      "sha256": "b9e6ab7e5ca9eec1cc731b83ebac10ed3cf34da189aa8d6710b5450d9ddcfc18"
+      "bytes": 11185,
+      "sha256": "2e917da00bb0b78062a3443321eda68969892b76f6f08c0707c968abdea4b115"
     },
     {
       "path": "frontend/src/main.tsx",
-      "bytes": 45789,
-      "sha256": "de96492a652b5199cdf53a5ed2464ecefdc7f96a277a7164409487aa9ac5e516"
+      "bytes": 49382,
+      "sha256": "54f3ee0ec96abb2eac508121055b1ebb6b411b16a581a5db6ed4c9bcb1fbe7ae"
     },
     {
       "path": "frontend/src/planningObjectives.ts",
@@ -326,18 +505,33 @@
     },
     {
       "path": "frontend/src/style.css",
-      "bytes": 20044,
-      "sha256": "93a9d3f9e847662995383f568f0252fa38ee08ef7dd79b2499edade6153bf7df"
+      "bytes": 51770,
+      "sha256": "4d17bd9564c51e283d1d261453aa483f6c6b623337d39c66a59317efff1d812f"
     },
     {
       "path": "frontend/src/types.ts",
-      "bytes": 7375,
-      "sha256": "125e49a3605b62bd795359703818e815a9ad17c4f8b105adb727e4bbe24536ec"
+      "bytes": 7959,
+      "sha256": "7ea3841471a1c805eb82fdb287ca2402c19ddc6cf3c8cb6924093393a351d26c"
     },
     {
       "path": "frontend/tsconfig.json",
       "bytes": 276,
       "sha256": "c179f62d37e300a1b05918a7767b721c3e43062edb12fa7827497ee1b8581091"
+    },
+    {
+      "path": "profiles/iron/profile.json",
+      "bytes": 334,
+      "sha256": "2fcb272a1abef9fe6b1c2f9e12d095c32b67b15c1206c366aabd4eae2595d278"
+    },
+    {
+      "path": "profiles/titanium/field-catalog.json",
+      "bytes": 3996,
+      "sha256": "6576edc0571acb896d45f47309ed877625490f21ee1b684413799963a6d6f185"
+    },
+    {
+      "path": "profiles/titanium/profile.json",
+      "bytes": 866,
+      "sha256": "154aa6d1a9732b2b00a1adb01454758b1c8ac94e720104c62515eb52c0420c25"
     },
     {
       "path": "requirements-lock.txt",
@@ -346,13 +540,78 @@
     },
     {
       "path": "requirements-paper.txt",
-      "bytes": 118,
-      "sha256": "0a9f63aa4f163e82dcc5c9c6a05e02bbfaad7efa70b2012084ec8535502e6f0e"
+      "bytes": 134,
+      "sha256": "f78e22d07ad3a7f5b62959bedabe810cbf430ee0ed6ac746289a68a8df9d31d7"
+    },
+    {
+      "path": "scripts/attach_holdout_figures.py",
+      "bytes": 1948,
+      "sha256": "e593c6d9a37263e00ddef0084387389c4fe13ccc4af0eb0a12637ab8b1461fc0"
+    },
+    {
+      "path": "scripts/audit_tifm_corpus.py",
+      "bytes": 5467,
+      "sha256": "995e7a305c61be09906730c5b31beca9bde1b03e618f35938340529b9198ba2d"
+    },
+    {
+      "path": "scripts/build_descriptor_vocabulary.py",
+      "bytes": 6148,
+      "sha256": "0e36bb1e7ad418083e5320ff00d6af6e3de56d673cae0d5cf0c21eae8c37a23c"
+    },
+    {
+      "path": "scripts/build_figure_task_map.py",
+      "bytes": 4524,
+      "sha256": "38cbbbf5ff21325f09800d12a7439dbc758f558ab988bb4eb8743f5116689541"
+    },
+    {
+      "path": "scripts/build_local_extraction_index.py",
+      "bytes": 4399,
+      "sha256": "338058e8f765233512f6c1cfea036f3f8ef53044f083185debbb75afea0df59d"
     },
     {
       "path": "scripts/check_reported_transfer.py",
       "bytes": 5776,
       "sha256": "49c5d78c76a1b32a179701b5dd2addbc356cd1a4af6797a0d6a8d04e554c1941"
+    },
+    {
+      "path": "scripts/export_pdf_layout_text.py",
+      "bytes": 1976,
+      "sha256": "fa0e5e96fdc18dc171638c391efdba41c68100ee4ec3382e4229e62a20c6a1fd"
+    },
+    {
+      "path": "scripts/export_tifm_packages.py",
+      "bytes": 3185,
+      "sha256": "3635825121d95576320079e431cdfd203966fbd73e8d47c92cdc478ebbd6a4b6"
+    },
+    {
+      "path": "scripts/extract_paper_tables.py",
+      "bytes": 3769,
+      "sha256": "e145e11ebfc401641a28e587c9b6ca39236550316a05016491ef0e7e486886f6"
+    },
+    {
+      "path": "scripts/import_holdout_papers.py",
+      "bytes": 3244,
+      "sha256": "d1cc9aabffd075f57654adfb32ac0ccce42df36ba7fd3c0738d4b5bd56b80a83"
+    },
+    {
+      "path": "scripts/organize_paper_downloads.py",
+      "bytes": 7309,
+      "sha256": "5df873b5c0f51c9adff428a728dea8295c9c98d89127fbebb9d85f8f7b9c2fcd"
+    },
+    {
+      "path": "scripts/package_local_extraction.py",
+      "bytes": 1511,
+      "sha256": "be4cc9dc26faf3566f1a056d74225219a1fb360dc703712713144f140edabea7"
+    },
+    {
+      "path": "scripts/score_downloaded_papers.py",
+      "bytes": 5237,
+      "sha256": "483b346c52eda5384b93562b60ffbeede49c4efa8645696c3217824d67a5e3df"
+    },
+    {
+      "path": "scripts/screen_material_sources.py",
+      "bytes": 3522,
+      "sha256": "9dfd0af7ff9c2524739e1fca6012175cc72a6f86517ea569c95fd10562a8e9cf"
     },
     {
       "path": "scripts/setup.ps1",
@@ -380,9 +639,14 @@
       "sha256": "e6838d2b3cfef3c550a5a677269a532c3a5bcf1c6d1a33152f08166f24c17409"
     },
     {
+      "path": "scripts/validate_local_packages.py",
+      "bytes": 5804,
+      "sha256": "0ded76d840b6da8eb7d0a31a1f6c73fe51c3dc18516bec6defd3e370e1d23c79"
+    },
+    {
       "path": "tests/test_api.py",
-      "bytes": 3600,
-      "sha256": "d0c6331da29599ed5dd37c7a8c331cbb4089c7a934374e9249f2abb697984327"
+      "bytes": 3924,
+      "sha256": "dbfb398be6072f086e2e7685515cfa7fabb4c931a7727068bdf11f81d995931a"
     },
     {
       "path": "tests/test_candidates.py",
@@ -390,9 +654,69 @@
       "sha256": "4053203e9d4dbbd63765f0ba80080a295f11dee214c5696c1ac6557286ba948f"
     },
     {
+      "path": "tests/test_controlled_labels.py",
+      "bytes": 2097,
+      "sha256": "0763841fdd0ef8f9b323d4c319f17d1bb73464fa5f9d96293198af2a1197b97c"
+    },
+    {
+      "path": "tests/test_core_api.py",
+      "bytes": 6656,
+      "sha256": "58e25bdc88b4471522f38dedbef331f01217bcbf22c964e79732eaceaa3a3c4b"
+    },
+    {
+      "path": "tests/test_core_contracts.py",
+      "bytes": 3745,
+      "sha256": "78edabc8e6568b8757d2abf354a7852999354bcb8146a3f9c93a1d366996d26b"
+    },
+    {
+      "path": "tests/test_core_figures.py",
+      "bytes": 19800,
+      "sha256": "ad2f80d8ce3fb306265e76f611c94ef8c9d89508a33a2efa2dbea3d15ac66baa"
+    },
+    {
+      "path": "tests/test_core_profile_fields.py",
+      "bytes": 3287,
+      "sha256": "3ff2da62e11f19d0571b649f2c97ad780d5cc16a06d44e68b066ddb44905d60a"
+    },
+    {
+      "path": "tests/test_core_table_binding.py",
+      "bytes": 8257,
+      "sha256": "8f7940ff637ab575be902b7f5bd9229db6f36ea526147ac2b11b2de1b4e61d3d"
+    },
+    {
+      "path": "tests/test_core_table_export.py",
+      "bytes": 3573,
+      "sha256": "10acefb28745455f4e29d9dd785e263e16edb36739a920b8e22b7ec9c0b99db4"
+    },
+    {
+      "path": "tests/test_curve_trace.py",
+      "bytes": 7019,
+      "sha256": "6426b6055446ebd143acb41675a144f9ace5fc75c2fc20bf65872579cb8c55df"
+    },
+    {
+      "path": "tests/test_docling_tables.py",
+      "bytes": 6122,
+      "sha256": "7a0df97d852523d9f8bd5eb3870d93a298180c00ebcb531fd6a26e68084eaf6a"
+    },
+    {
+      "path": "tests/test_extract_paper_tables.py",
+      "bytes": 346,
+      "sha256": "ef147311c6df795931b0149bd594298623a33a098eb535023244c91bc30b37ef"
+    },
+    {
+      "path": "tests/test_figure_review.py",
+      "bytes": 6531,
+      "sha256": "3cdcc807e7dd5ff076314537512c363fa782aa879602f3368d7d37a31a258e77"
+    },
+    {
+      "path": "tests/test_figure_tasks.py",
+      "bytes": 1182,
+      "sha256": "3ac67b189822474a50f38d836c0fccba0a8b7aec045a780aeb161659565d7152"
+    },
+    {
       "path": "tests/test_geometry.py",
-      "bytes": 2308,
-      "sha256": "451d34e00c5265633f0f3f89ec7c06bf2c961f7d0ee5f4291a51003b156b6ef6"
+      "bytes": 3004,
+      "sha256": "4f3b7e32c354b27dafd006b23bd7f3b079231e438f253bff4fce0fd2a35127ab"
     },
     {
       "path": "tests/test_graph_mapping.py",
@@ -405,6 +729,11 @@
       "sha256": "bf12e5a96a80d0686421e65ad40153fe629e9b5ca4b91f0d3d3e4c469602a137"
     },
     {
+      "path": "tests/test_holdout_figure_attachment.py",
+      "bytes": 2406,
+      "sha256": "a7d302314cbb736a2617dad9cd42c624040d8c7bed3b3e62ae3b2f6b9d393160"
+    },
+    {
       "path": "tests/test_llm_bridge.py",
       "bytes": 6050,
       "sha256": "099c7821176a4c15006256f8b6504b50db4764034a3ca5ebd850c042e89a1bfb"
@@ -415,9 +744,29 @@
       "sha256": "399b874732351dd03c60b5a15c4f8a09593c1cd9345ca37caf75ac96c01f3117"
     },
     {
+      "path": "tests/test_local_extraction.py",
+      "bytes": 3507,
+      "sha256": "d0243b86137fa7126c605d578c4aed102ff2d1accd43fe4103f99c117791187e"
+    },
+    {
+      "path": "tests/test_local_extraction_index.py",
+      "bytes": 1572,
+      "sha256": "071195e1b919e027dae4ddb759b1798845e364c1dc88bc9e09e5ed6ae5894520"
+    },
+    {
+      "path": "tests/test_local_figure_digitization.py",
+      "bytes": 1075,
+      "sha256": "8f94c0f55711d824ea197c8d1135a6499ee59a361abaa4354f76cd1f9ef7b433"
+    },
+    {
       "path": "tests/test_master_export.py",
       "bytes": 9468,
       "sha256": "06947a0f9c8e3b925e0a17c7fae36e4bdb711f30e256434ec4f41d51570354b5"
+    },
+    {
+      "path": "tests/test_material_source.py",
+      "bytes": 1414,
+      "sha256": "df0a125a648cbc05dbdf967a6a0cffa9c60cf6d270f451ffaee52a9089154635"
     },
     {
       "path": "tests/test_mechanical_table.py",
@@ -435,24 +784,44 @@
       "sha256": "b356af7d88e477e9e1cbacd8bd78d5fec0a96ec0989ca4322846b1c6590c3275"
     },
     {
+      "path": "tests/test_organize_paper_downloads.py",
+      "bytes": 1046,
+      "sha256": "2e2829dbf9c466bbb8087b674bea9c934e08ff489d1160b681a59af9eec5a990"
+    },
+    {
+      "path": "tests/test_paper_bundle.py",
+      "bytes": 6718,
+      "sha256": "decbd2ba2511ced4e229eb76468112d8c4e8a68f02c9cf45e85c56f7a2ae712f"
+    },
+    {
+      "path": "tests/test_paper_draft.py",
+      "bytes": 5403,
+      "sha256": "65822d038d478d16109a0dfb8d786a261fa324274c1e5d739e107c774cbb33ee"
+    },
+    {
       "path": "tests/test_paper_graphs.py",
-      "bytes": 17887,
-      "sha256": "9de27a8e1b29bfad1257c6fc773d641fafd4fe4302fabd53a591fafde2a64514"
+      "bytes": 18380,
+      "sha256": "dac7ac53d1753304421e3dd45798384d9b100baf9cf436856afc802ea5f23f0a"
     },
     {
       "path": "tests/test_paper_jobs.py",
-      "bytes": 11924,
-      "sha256": "5080c4ae2350098ce1eca3779aaf4d13341421831fc7acebf56faa8bb7308f75"
+      "bytes": 13654,
+      "sha256": "f4ce439829f7bbbbda73c4f23792333d14a4f3dbdeeb532fba2c8d7a520e849d"
+    },
+    {
+      "path": "tests/test_paper_screen.py",
+      "bytes": 4412,
+      "sha256": "48c44a12d63b99d47f10b7ababc0087bb40736c011b2ce09349625d4c3d72ae5"
     },
     {
       "path": "tests/test_paper_vision.py",
-      "bytes": 19294,
-      "sha256": "b6956621be70a6fe308b19fe8be21b0da07f9ba3d0fa28016a8050bf71be1500"
+      "bytes": 20487,
+      "sha256": "e2416c936349ca65c770b273a5c9bc508bfe038c9bd1f0b32b1794cd5e284465"
     },
     {
       "path": "tests/test_peaks.py",
-      "bytes": 3247,
-      "sha256": "6e50e13e577fb211b0aaff60a9a55080cc21a801abc77cf447c0dbb3c4aa75bf"
+      "bytes": 3990,
+      "sha256": "1695d3013b7d93edeac7b08023bcf959f167224e54bd085b160adbc97775d5d5"
     },
     {
       "path": "tests/test_plans.py",
@@ -495,6 +864,21 @@
       "sha256": "3e486367072db0b58ec055495dd61771f7ecb5cc91b4d1d07a23e38943503d68"
     },
     {
+      "path": "tests/test_table_candidate_audit.py",
+      "bytes": 6232,
+      "sha256": "d0cb3a6abf0b96848028a91ec7d2d4d4c7d96889e5ca46b2e96ba2f01c50e071"
+    },
+    {
+      "path": "tests/test_table_candidate_fragments.py",
+      "bytes": 11366,
+      "sha256": "fbab494ad7d91126f3f44bd0b82d73d1d3dbfdb8d1b316e677bc8f7ee2357bff"
+    },
+    {
+      "path": "tests/test_table_candidate_review.py",
+      "bytes": 5555,
+      "sha256": "c3c724f499e2a6149799403bf670a7cc7fb612a79e0bfc36a0d712b5efd4342e"
+    },
+    {
       "path": "tests/test_table_evidence.py",
       "bytes": 2551,
       "sha256": "99ba4eb806cb40a42404810dde3200f2faf8b04b98ae5a22cdb101642e408e14"
@@ -505,9 +889,29 @@
       "sha256": "b6cf8d5663f4500833cc3511aa545d4832b6724c7a859947f01e106d9125009f"
     },
     {
+      "path": "tests/test_table_manual_entry.py",
+      "bytes": 4318,
+      "sha256": "e3184e2a9cdea5a37518d6a7001d86398f55ea50824a8e3571476d09afaaf7c1"
+    },
+    {
       "path": "tests/test_table_pipeline.py",
       "bytes": 8488,
       "sha256": "35ef35712eee66d1d5aa019f0baed43ef53fa2082174e3091e07abce20e200f0"
+    },
+    {
+      "path": "tests/test_tifm_export.py",
+      "bytes": 11273,
+      "sha256": "43d6ad901b9feee0ee1e126aa7b631997ee15bcb0e2fc7cbc0c06ae8d45ef773"
+    },
+    {
+      "path": "tests/test_tifm_schema.py",
+      "bytes": 7392,
+      "sha256": "c2b8ffa2e5a1b83180b132806ca682a8c8d1cdad221d134f0da3dcdf7398d923"
+    },
+    {
+      "path": "tests/test_validate_local_packages.py",
+      "bytes": 1454,
+      "sha256": "f6f10132ebcccc178750ee7931c00debcb944e1aeccc60e7cdb920e7c94e7ee1"
     }
   ]
 }

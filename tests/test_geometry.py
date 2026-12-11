@@ -1,6 +1,6 @@
 import math
 import pytest
-from backend.models import Document, Point, Axis, Measurement
+from backend.models import Document, PeakMetrics, Point, Axis, Measurement
 from backend.geometry import axis_value, polygon_area, evaluate, validate_image_coordinates
 
 def p(x,y):return Point(x=x,y=y)
@@ -47,3 +47,24 @@ def test_bounds_and_duplicate_ids():
     with pytest.raises(ValueError):validate_image_coordinates(d,1000,700)
     d.measurements=[Measurement(id='x',kind='point',points=[p(2,2)])]*2
     with pytest.raises(ValueError):validate_image_coordinates(d,1000,700)
+
+
+def test_workspace_peak_metrics_round_trip_without_filling_missing_values():
+    measurement=Measurement(
+        id='peak-001',
+        kind='point',
+        points=[p(200,300)],
+        sample='A',
+        peak=PeakMetrics(
+            intensity_value=100,
+            intensity_unit='%',
+            intensity_basis='relative',
+            intensity_status='reported_numeric',
+            source_method='reported_table',
+            confidence='high',
+        ),
+    )
+    restored=Measurement.model_validate(measurement.model_dump())
+    assert restored.peak.intensity_value==100
+    assert restored.peak.fwhm_value is None
+    assert restored.peak.fwhm_status=='not_reported'

@@ -1,5 +1,5 @@
 import React,{useState} from 'react';
-export type ReportedMap={saved_revision:number;summary:Record<string,number>;rows:{record_id:string;sample_label:string;quantity:string;raw_value:string;unit:string;status:string;sample_id?:string;target_path?:string;reference_value?:unknown;reference_unit?:string;conditions:string;missing_checks:string[];reason?:string}[]};
+export type ReportedMap={saved_revision:number;reference_id?:string;summary:Record<string,number>;rows:{record_id:string;sample_label:string;quantity:string;raw_value:string;unit:string;status:string;sample_id?:string;target_path?:string;reference_value?:unknown;reference_unit?:string;conditions:string;missing_checks:string[];reason?:string}[]};
 export function ReportedMapping({mapping,revision,jobId,disabled,onMap}:{mapping?:ReportedMap;revision:number;jobId:string;disabled:boolean;onMap:(reference:string,paper:string)=>Promise<void>}){
   const [file,setFile]=useState<File|null>(null),[paper,setPaper]=useState(''),[busy,setBusy]=useState(false),[error,setError]=useState('');
   async function run(){if(!file)return;setBusy(true);setError('');try{

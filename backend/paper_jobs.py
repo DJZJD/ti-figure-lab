@@ -8,6 +8,7 @@ import io
 import json
 import math
 import re
+import shutil
 import threading
 import zipfile
 from datetime import datetime, timezone
@@ -62,12 +63,97 @@ def busy(state):
 
 def asset(root, ident, name):
     folder = job_path(root, ident)
-    if not re.fullmatch(r'(?:source\.pdf|pages/page-\d{3}\.png|evidence/record-\d{4}\.png|table-evidence/record-\d{4}-(?:source|overlay)\.png|(?:graphs|vision)/[0-9a-f]{32}/panel-\d{3}/(?:[0-9a-f]{32}/)?(?:crop|overlay|candidates)\.png)', name):
+    if not re.fullmatch(r'(?:source\.pdf|pages/page-\d{3}\.png|evidence/record-\d{4}\.png|table-evidence/record-\d{4}-(?:source|overlay)\.png|(?:graphs|vision)/[0-9a-f]{32}/panel-\d{3}/(?:[0-9a-f]{32}/|trace-[0-9a-f]{32}/)*(?:crop|overlay|candidates|trace-overlay)\.png)', name):
         raise ValueError('Unknown paper artifact.')
     target = folder / name
     if not target.is_file():
         raise ValueError('Paper artifact not found.')
     return target
+
+
+def attach_external_figures(root, ident, source_folder):
+    """Attach an organized publisher-figure folder to an existing paper job."""
+    source = Path(source_folder).resolve()
+    if not source.is_dir():
+        raise ValueError('External figure source folder not found.')
+    manifests = sorted(source.glob('C*_manifest.json'))
+    if len(manifests) != 1:
+        raise ValueError('Expected exactly one Cxx_manifest.json.')
+    figure_manifest = read_json(manifests[0])
+    code = str(figure_manifest.get('candidate_id') or '').upper()
+    if not re.fullmatch(r'C\d+', code):
+        raise ValueError('External figure manifest has an invalid candidate ID.')
+    rows = figure_manifest.get('images')
+    if not isinstance(rows, list):
+        raise ValueError('External figure manifest has no image list.')
+    with LOCK:
+        folder = job_path(root, ident)
+        with LOCK:
+            state = read_json(folder / 'job.json')
+        if state.get('paper') != code:
+            raise ValueError('External figures belong to a different paper label.')
+        destination = folder / 'external-figures'
+        if destination.exists():
+            return {
+                'reused': True,
+                'images': len(rows),
+                'folder': str(destination),
+            }
+        total = 0
+        files = []
+        for row in rows:
+            name = str(row.get('organized_file') or '')
+            if Path(name).name != name or not name:
+                raise ValueError('Unsafe external figure filename.')
+            source_file = source / name
+            if not source_file.is_file():
+                raise ValueError(f'Missing external figure: {name}')
+            total += source_file.stat().st_size
+            if total > 250 * 1024 * 1024:
+                raise ValueError('External figures exceed the 250 MB attachment limit.')
+            files.append((source_file, name, row))
+        destination.mkdir()
+        copied = []
+        for source_file, name, row in files:
+            target = destination / name
+            shutil.copy2(source_file, target)
+            copied.append({
+                **row,
+                'sha256': hashlib.sha256(target.read_bytes()).hexdigest(),
+                'bytes': target.stat().st_size,
+            })
+        metadata_name = manifests[0].name
+        csv_name = manifests[0].name.replace('_manifest.json', '_figures.csv')
+        csv_source = source / csv_name
+        shutil.copy2(manifests[0], destination / metadata_name)
+        if csv_source.is_file():
+            shutil.copy2(csv_source, destination / csv_name)
+        attachment = {
+            'schema': 'tifigure-paper-external-figures/1',
+            'candidate_id': code,
+            'source_folder': str(source),
+            'attached_at': now(),
+            'images': copied,
+            'notes': (
+                'External publisher figures are retained as source assets. '
+                'Figure numbers come from publisher filenames.'
+            ),
+        }
+        write_json(destination / 'attachment.json', attachment)
+        state['external_figures'] = {
+            'image_count': len(copied),
+            'manifest': metadata_name,
+            'attachment': 'external-figures/attachment.json',
+            'attached_at': attachment['attached_at'],
+        }
+        state['revision'] += 1
+        write_json(folder / 'job.json', state)
+        return {
+            'reused': False,
+            'images': len(copied),
+            'folder': str(destination),
+            'job_revision': state['revision'],
+        }
 
 
 def normalize(text):
@@ -317,7 +403,7 @@ def center_matches(value, raw):
         return False
 
 
-def parse_output(content, schema=Extraction):
+def _response_object(content):
     def unique(pairs):
         result={}
         for k,v in pairs:
@@ -325,8 +411,106 @@ def parse_output(content, schema=Extraction):
             result[k]=v
         return result
     if len(content)>50_000:raise ValueError('Oversized extraction response.')
-    return schema.model_validate(json.loads(content,object_pairs_hook=unique,
-        parse_constant=lambda _:(_ for _ in ()).throw(ValueError('Nonfinite JSON.'))))
+    return json.loads(content,object_pairs_hook=unique,
+        parse_constant=lambda _:(_ for _ in ()).throw(ValueError('Nonfinite JSON.')))
+
+
+def parse_output(content, schema=Extraction):
+    return schema.model_validate(_response_object(content))
+
+
+def _record_fingerprint(record):
+    return tuple(normalize(str(record.get(key, ''))) for key in (
+        'kind','quantity','sample_label','conditions','value','raw_value','unit'
+    ))
+
+
+def _record_source_priority(record):
+    locator = str(record.get('locator', '')).casefold()
+    evidence = str(record.get('evidence_quote', ''))
+    condition = str(record.get('condition_quote', ''))
+    return (
+        2 if 'table' in locator else 0,
+        len(evidence) + len(condition),
+        len(str(record.get('notes', ''))),
+    )
+
+
+def parse_output_tolerant(content, schema=Extraction):
+    """Drop out-of-scope facts and exact duplicates before strict validation.
+
+    Every omitted item remains in the audit object. This prevents one extra
+    quantity from discarding otherwise valid candidates without broadening the
+    accepted scientific schema.
+    """
+    payload = _response_object(content)
+    if not isinstance(payload, dict) or not isinstance(payload.get('records'), list):
+        return schema.model_validate(payload), {
+            'schema': 'tifigure-paper-input-normalization/1',
+            'records_received': 0,
+            'records_retained': 0,
+            'excluded_out_of_scope': [],
+            'duplicates_merged': [],
+        }
+
+    excluded = []
+    candidates = []
+    for index, record in enumerate(payload['records'], 1):
+        if not isinstance(record, dict):
+            candidates.append((index, record))
+            continue
+        kind = record.get('kind')
+        quantity = record.get('quantity')
+        allowed = PROPERTIES if kind == 'property' else MICROSTRUCTURE if kind == 'microstructure' else None
+        if allowed is not None and quantity not in allowed:
+            excluded.append({
+                'record_index': index,
+                'kind': kind,
+                'quantity': quantity,
+                'locator': record.get('locator', ''),
+                'reason': 'Quantity is outside the configured intake scope.',
+            })
+            continue
+        candidates.append((index, record))
+
+    groups = {}
+    order = []
+    for index, record in candidates:
+        fingerprint = _record_fingerprint(record) if isinstance(record, dict) else ('invalid', index)
+        if fingerprint not in groups:
+            groups[fingerprint] = []
+            order.append(fingerprint)
+        groups[fingerprint].append((index, record))
+
+    retained = []
+    duplicates = []
+    for fingerprint in order:
+        group = groups[fingerprint]
+        kept_index, kept = max(
+            group,
+            key=lambda item: _record_source_priority(item[1]) if isinstance(item[1], dict) else (0, 0, 0),
+        )
+        retained.append(kept)
+        for index, duplicate in group:
+            if index == kept_index:
+                continue
+            duplicates.append({
+                'record_index': index,
+                'kept_record_index': kept_index,
+                'quantity': duplicate.get('quantity') if isinstance(duplicate, dict) else None,
+                'locator': duplicate.get('locator', '') if isinstance(duplicate, dict) else '',
+                'reason': 'Exact duplicate fact; the better-supported source was retained.',
+            })
+
+    normalized = dict(payload, records=retained)
+    audit = {
+        'schema': 'tifigure-paper-input-normalization/1',
+        'records_received': len(payload['records']),
+        'records_retained': len(retained),
+        'excluded_out_of_scope': excluded,
+        'duplicates_merged': duplicates,
+    }
+    return schema.model_validate(normalized), audit
 
 
 def finish(root, ident, envelope, content, usage, error=None):
@@ -341,7 +525,8 @@ def finish(root, ident, envelope, content, usage, error=None):
         state.update(usage=usage, finished_at=now(), revision=state['revision']+1)
         try:
             if error:raise ValueError(error)
-            parsed=parse_output(content,MechanicalExtraction if state.get('extraction_scope')=='mechanical_properties' else Extraction)
+            schema=MechanicalExtraction if state.get('extraction_scope')=='mechanical_properties' else Extraction
+            parsed,normalization=parse_output_tolerant(content,schema)
             pages=read_json(folder/'source/pages.json')
             records=[]
             for i,candidate in enumerate(parsed.records,1):
@@ -375,8 +560,18 @@ def finish(root, ident, envelope, content, usage, error=None):
                     record['checks'].append('Different values for the same candidate sample/quantity/conditions; inspect all sources.')
             deferred=[d.model_dump() for d in parsed.deferred_items]
             if any(d['page']>len(pages) for d in deferred):raise ValueError('Deferred task cites a page outside this paper.')
+            limitations=list(parsed.limitations)
+            if normalization['excluded_out_of_scope']:
+                limitations.append(
+                    f"Input normalization excluded {len(normalization['excluded_out_of_scope'])} out-of-scope record(s); see input-normalization.json."
+                )
+            if normalization['duplicates_merged']:
+                limitations.append(
+                    f"Input normalization merged {len(normalization['duplicates_merged'])} exact duplicate record(s); see input-normalization.json."
+                )
             state.update(status='awaiting_review',summary=parsed.summary,records=records,deferred_items=deferred,
-                model_limitations=parsed.limitations,error=None)
+                model_limitations=limitations,input_normalization=normalization,error=None)
+            write_json(round_dir/'input-normalization.json',normalization)
             write_json(round_dir/'validated-candidates.json',dict(records=records,deferred_items=deferred,scientifically_approved=False))
         except (ValueError,TypeError,IndexError) as err:
             state.update(status='response_failed',error=str(err)[:1500])
@@ -458,7 +653,7 @@ def bundle(root,ident,extras=None):
                     raw=path.read_bytes();name=path.relative_to(folder).as_posix()
                     z.writestr(name,raw);manifest.append(dict(path=name,sha256=digest(raw),bytes=len(raw)))
             for name,raw in (extras or {}).items():
-                if not re.fullmatch(r'(?:workspaces/[0-9a-f-]+|references/[0-9a-f]{64})\.json',name):raise ValueError('Invalid workspace or reference attachment name.')
+                if name not in {'structured/figures.json','structured/figures.csv','structured/figure-status.json'} and not re.fullmatch(r'(?:workspaces/[0-9a-f-]+|references/[0-9a-f]{64})\.json',name):raise ValueError('Invalid archive attachment name.')
                 z.writestr(name,raw);manifest.append(dict(path=name,sha256=digest(raw),bytes=len(raw)))
             z.writestr('archive-manifest.json',json.dumps(dict(files=manifest,final_master=False),indent=2))
         return output.getvalue()

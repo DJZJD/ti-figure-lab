@@ -56,11 +56,28 @@ def validate_evidence(target,pages):
         raise ValueError('A separately sourced caption quote is required.')
     valid=[];rejected=[]
     for e in target.evidence:
-        if e.page>len(pages) or pj.matching_stream(pages[e.page-1],e.quote) is None:
+        matched_quote=e.quote
+        repair=None
+        stream=pj.matching_stream(pages[e.page-1],e.quote) if e.page<=len(pages) else None
+        if stream is None and e.page<=len(pages) and not any(mark in e.quote for mark in ('...','…')):
+            words=pj.normalize(e.quote).split()
+            for cut in range(len(words)-1,2,-1):
+                prefix=' '.join(words[:cut])
+                candidate=pj.matching_stream(pages[e.page-1],prefix)
+                if candidate is not None and len(prefix)>=20:
+                    matched_quote=prefix
+                    repair=dict(reason='trimmed_to_exact_prefix',original_quote=e.quote)
+                    stream=candidate
+                    break
+        if stream is None:
             if e.role=='caption':
                 raise ValueError(f'{e.role} quote not found as contiguous text on page {e.page}. Keep cross-page evidence separate.')
             rejected.append(dict(**e.model_dump(),error='Quote/page mismatch; excluded from downstream evidence.'))
         else:valid.append(e.model_dump())
+        if stream is not None:
+            valid[-1]['quote']=matched_quote
+            if repair:
+                valid[-1]['quote_repair']=repair
     return valid,rejected
 
 

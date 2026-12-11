@@ -1,19 +1,30 @@
 # TiFigure Lab
 
-**0.8.1 preview — local paper extraction and human review.** Upload a PDF, run a bounded extraction task, then inspect source evidence and correct pending results. React + TypeScript frontend, FastAPI + Pillow backend, SQLite storage. The interface is in English.
+**0.9.0 preview — local paper extraction and human review.** Upload a PDF, run a bounded extraction task, then inspect source evidence and correct pending results. React + TypeScript frontend, FastAPI + Pillow backend, SQLite storage. The interface is in English.
 
 | Workflow | Current scope |
 | --- | --- |
 | Reported values | Extract numerical statements from native PDF text with source evidence |
 | Marker graphs | Model locates panels/ticks/markers; local code calculates coordinates |
 | XRD (experimental) | Model proposals plus independent pixel candidates; pending peak positions only |
-| Micrographs (experimental) | Model proposes scale/objects; local region tools attempt contours and areas |
+| Regions (experimental) | Manual contours and local area tools; automated micrograph branch paused |
+| Continuous traces | Color-assisted local tracing with independent trace review |
+| Tables | Candidate inspection, reviewed structure and sample/field binding; optional material profiles |
 | Human review | Edit calibration, points and polygons; retain evidence and review history |
 | Archiving | Preserve PDF, request rules, inputs/outputs, crops and review revisions |
 
 **Limitations:** peak and region candidates require review. Tiny peaks, touching annotations, broken traces and ambiguous scales can cause failures. This is an experimental research prototype, not validated automatic dataset generation. No model is trained by using the app.
 
-Every automatic model call includes the corresponding Markdown rules from `configs/`. Results stay pending; no automatic scientific acceptance or final master generation. Continuous function-curve tracing, OCR recovery and publisher-image retrieval are not implemented. See [workflow guide](docs/AUTOMATION.zh-CN.md).
+Every automatic model call includes the corresponding Markdown rules from `configs/`. Results stay pending; no automatic scientific acceptance or final master generation. Tracing is color-assisted and requires review; it does not solve arbitrary overlapping or grayscale curves. OCR recovery and publisher-image retrieval are not implemented. See [workflow guide](docs/AUTOMATION.zh-CN.md).
+
+## New in 0.9.0
+
+- **Papers → Export → Unified paper package** combines reported values, source-matched reviewed tables, figure resources and the original evidence archive. Tables match by exact PDF SHA256, never by sample labels alone.
+- Table structure/binding histories travel with the package; stale bindings are excluded. Coverage lists omitted tables and their reasons.
+- Separate panel and trace review, continuous trace samples, and source-aware manual peak intensity/FWHM fields.
+- Generic data contracts and packaged material profiles. Titanium configuration is available; the iron profile is preliminary, not a validated iron extraction model.
+
+The unified ZIP remains a review package (`training_ready=false`), not a certified training dataset. Table candidates must already be registered and checked: uploading a PDF does not automatically populate every table. No private development datasets or benchmark results are shipped. See [CHANGELOG.md](CHANGELOG.md).
 
 ## What works
 
@@ -75,4 +86,4 @@ Private papers, figure crops, reference masters, model transcripts, workspace da
 
 ## Source-package status
 
-This is a prepared local source package, not proof of GitHub publication. No project open-source license has been selected yet; choose one before advertising redistribution rights. Dependency licenses remain with their packages/bundled notices. The package contains no repository remote or account credentials.
+This repository distributes an experimental source preview. No project open-source license has been selected yet; choose one before advertising redistribution rights. Dependency licenses remain with their packages/bundled notices. The package contains no repository remote or account credentials.

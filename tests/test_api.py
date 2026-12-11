@@ -55,6 +55,14 @@ def test_invalid_geometry_cannot_be_saved_as_accepted(client):
 def test_cross_origin_mutation_blocked(client):
     assert client.post('/api/demos/graph',headers={'Origin':'https://unrelated.example'}).status_code==403
 
+
+def test_core_profile_registry_is_available(client):
+    response = client.get('/api/core/profiles')
+    assert response.status_code == 200, response.text
+    items = {item['id']: item for item in response.json()['items']}
+    assert items['titanium']['status'] == 'active'
+    assert items['iron']['status'] == 'planned'
+
 def test_nan_invalid_coordinates_and_missing_sample(client):
     d=setup_document(client);d['measurements'][0]['sample']=''
     url='/api/projects/'+str(uuid4())

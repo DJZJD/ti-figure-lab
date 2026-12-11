@@ -15,3 +15,5 @@ release/
 data/
 release/
 artifacts/
+outputs/
+.env.*

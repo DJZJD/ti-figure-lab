@@ -5,7 +5,7 @@ from typing import Literal
 from PIL import Image, ImageDraw
 from pydantic import Field
 from . import paper_graphs as pg, paper_jobs as pj
-from .models import Document, Measurement, Point, Axis, SpatialCalibration, GraphCalibration
+from .models import Document, Measurement, Point, Axis, SpatialCalibration, GraphCalibration, PeakMetrics
 from .geometry import evaluate, validate_image_coordinates, polygon_area, axis_value
 from .regions import region_candidate
 from .peaks import peak_candidates
@@ -156,6 +156,10 @@ def build_result(path,target,response,transform,kind):
     if not doc.measurements:raise ValueError('No usable proposals. See model output and tool-audit.json; manual extraction or better source required.')
     validate_image_coordinates(doc,w,h);evaluated=evaluate(doc)
     if any(not r['valid'] for r in evaluated['measurements']):raise ValueError('Local geometry calculation rejected a proposal.')
+    if kind=='xrd':
+        peaks={m.id:m.peak.model_dump() for m in doc.measurements if m.peak is not None}
+        for measurement in evaluated['measurements']:
+            measurement['peak']=peaks.get(measurement['id'])
     overlay=img.copy();draw=ImageDraw.Draw(overlay)
     for p in (doc.spatial.points if kind=='micrograph' else doc.graph.x.points):draw.ellipse((p.x-5,p.y-5,p.x+5,p.y+5),outline='#0088ff',width=2)
     for m in doc.measurements:
@@ -176,6 +180,16 @@ def build_result(path,target,response,transform,kind):
 def workspace(result,image_id,paper,source):
     doc=Document.model_validate(result['document']);doc.image_id=image_id
     doc.name=f'{paper} {result["kind"]} {result["selection"]["locator"]}'[:200];doc.source=source[:2000]
+    if result.get('kind')=='xrd':
+        methods={row.get('id'):row.get('method') for row in result.get('provenance') or []}
+        for measurement in doc.measurements:
+            if measurement.kind=='point' and measurement.peak is None:
+                method=methods.get(measurement.id)
+                measurement.peak=PeakMetrics(
+                    source_method='local_algorithm' if method=='local_peak_snap' else 'model',
+                    confidence='unassessed',
+                    confidence_note='Peak position geometry requires review; intensity and FWHM were not inferred.',
+                )
     from .candidates import measurement_drafts
     doc.candidates.extend(measurement_drafts(doc,evaluate(doc)))
     return doc

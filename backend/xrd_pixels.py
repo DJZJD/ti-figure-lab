@@ -1,4 +1,5 @@
 """Bounded dark-frame/tick refinement. No tick values or curve identity inferred."""
+import colorsys
 from .graph_pixels import groups
 
 
@@ -15,29 +16,41 @@ def scan_peaks(image, frame, radius=40):
         raise ValueError('Invalid plot frame.')
     if not 20<=radius<=80:raise ValueError('Radius must be 20–80 pixels.')
     from statistics import median
-    rgb=image.convert('RGB');px=rgb.load();mask=set()
+    rgb=image.convert('RGB');px=rgb.load();masks={}
     # Long connected strokes distinguish traces from disconnected text glyphs.
     # No fixed author color; touching annotations remain an explicit limitation.
     from PIL import ImageFilter
     # A local robust background avoids treating a publisher's gradient as ink.
     background=rgb.filter(ImageFilter.MedianFilter(25)).load()
+    def color_group(pixel):
+        red,green,blue=(value/255 for value in pixel)
+        if max(pixel)-min(pixel)<20:
+            return 'neutral'
+        hue,saturation,_=colorsys.rgb_to_hsv(red,green,blue)
+        if saturation<0.12:
+            return 'neutral'
+        return f'hue-{int(hue*16)%16}'
+
     for x in range(x0+8,x1-8):
         for y in range(y0+8,y1-8):
-            if sum((px[x,y][k]-background[x,y][k])**2 for k in range(3))>65**2:mask.add((x,y))
+            if sum((px[x,y][k]-background[x,y][k])**2 for k in range(3))>65**2:
+                masks.setdefault(color_group(px[x,y]),set()).add((x,y))
     components=[]
-    while mask:
-        seed=mask.pop();stack=[seed];component=[seed]
-        while stack:
-            x,y=stack.pop();color=px[x,y]
-            for dx,dy in ((-1,0),(1,0),(0,-1),(0,1),(-1,-1),(-1,1),(1,-1),(1,1)):
-                q=(x+dx,y+dy)
-                if q in mask and sum(abs(px[q][k]-color[k]) for k in range(3))<180:
-                    mask.remove(q);stack.append(q);component.append(q)
-        if max(x for x,y in component)-min(x for x,y in component)>(x1-x0)*.55:
-            components.append(component)
+    for group_name,mask in masks.items():
+        while mask:
+            seed=mask.pop();stack=[seed];component=[seed]
+            while stack:
+                x,y=stack.pop();color=px[x,y]
+                for dx,dy in ((-1,0),(1,0),(0,-1),(0,1),(-1,-1),(-1,1),(1,-1),(1,1)):
+                    q=(x+dx,y+dy)
+                    if q in mask and sum(abs(px[q][k]-color[k]) for k in range(3))<180:
+                        mask.remove(q);stack.append(q);component.append(q)
+            width=max(x for x,y in component)-min(x for x,y in component)
+            if width>(x1-x0)*.55 or (width>=8 and len(component)>=12):
+                components.append((group_name,component))
     found=[]
-    components.sort(key=lambda c:median(y for x,y in c))
-    for trace_index,component in enumerate(components,1):
+    components.sort(key=lambda item:median(y for x,y in item[1]))
+    for trace_index,(group_name,component) in enumerate(components,1):
         columns={}
         for x,y in component:columns.setdefault(x,[]).append(y)
         top={x:min(ys) for x,ys in columns.items()}
@@ -50,11 +63,14 @@ def scan_peaks(image, frame, radius=40):
             if len(left)<6 or len(right)<6:continue
             rise=min(median(left)-y,median(right)-y)
             if rise<4:continue
-            found.append(dict(x=x,y=y,local_rise_px=rise,kind='connected_trace_apex',trace_id=f'trace-{trace_index:03}'))
+            found.append(dict(x=x,y=y,local_rise_px=rise,kind='connected_trace_apex',
+                trace_id=f'trace-{trace_index:03}',color_group=group_name))
     kept=[]
     for p in sorted(found,key=lambda p:-p['local_rise_px']):
         if any(abs(p['x']-q['x'])<6 and abs(p['y']-q['y'])<8 for q in kept):continue
         kept.append(p)
+        if len(kept)>=300:
+            break
     return [dict(p,id=f'candidate-{i:03}',sample=None,review='pending')
             for i,p in enumerate(sorted(kept,key=lambda p:(p['x'],p['y'])),1)]
 
@@ -85,19 +101,65 @@ def refine_axis(image,read,box):
             pairs.append((x0,y0,x1,y1))
     if not pairs:raise ValueError('No complete bounded frame found.')
     frame=min(pairs,key=lambda b:abs(b[1]-box.top*h/1000)+abs(b[3]-box.bottom*h/1000))
-    x0,y0,x1,y1=frame;depth=max(10,round(w*.014));gap=4
-    spans=groups(x for x in range(x0+gap,x1-gap) if sum(dark(x,y) for y in range(y1-depth,y1-gap))>=(depth-gap)*.6)
-    xs=[float(x0),*[sum(s)/len(s) for s in spans if len(s)<depth],float(x1)]
-    corrected=read.model_copy(deep=True);changes=[];chosen=[]
-    for tick in corrected.ticks:
-        original=tick.model_dump();candidates=[x for x in xs if abs(x-tick.x*w/1000)<=.025*w]
-        if len(candidates)!=1:raise ValueError('No unique nearby pixel tick for each model tick.')
-        x=candidates[0]
-        if x in chosen:raise ValueError('Multiple model ticks map to one pixel tick.')
-        chosen.append(x);tick.x=x*1000/w;tick.y=y1*1000/h
+    x0,y0,x1,y1=frame
+    tick_dark=lambda x,y:max(px[x,y])<100
+    depth=max(4,round(w*.004))
+    max_shift=max(12,round(w*.03))
+
+    def refined_tick_x(side):
+        if side=='above':
+            rows=range(max(0,y1-depth),max(0,y1-1))
+        else:
+            rows=range(y1+2,min(h,y1+depth+1))
+        selected=[]
+        for tick in read.ticks:
+            center=tick.x*w/1000
+            lo=max(x0+2,round(center-max_shift))
+            hi=min(x1-2,round(center+max_shift))
+            scores={
+                x:sum(1 for y in rows if tick_dark(x,y))
+                for x in range(lo,hi+1)
+            }
+            spans=groups(x for x,score in scores.items() if score>0)
+            candidates=[]
+            for edge in (x0,x1):
+                if abs(edge-center)<=max_shift:
+                    candidates.append((depth*10,-abs(edge-center),float(edge)))
+            for span in spans:
+                if len(span)>max(4,depth):
+                    continue
+                score=sum(scores[x] for x in span)
+                center_x=sum(span)/len(span)
+                candidates.append((score,-abs(center_x-center),center_x))
+            if not candidates:
+                return None
+            _,_,chosen=max(candidates)
+            selected.append(chosen)
+        if len(set(round(x,3) for x in selected))!=len(selected):
+            return None
+        return selected
+
+    above=refined_tick_x('above')
+    below=refined_tick_x('below')
+    if above is not None:
+        tick_centers=above;tick_side='above'
+    elif below is not None:
+        tick_centers=below;tick_side='below'
+    else:
+        raise ValueError(
+            'No unique nearby pixel tick for each model tick '
+            f'(above={above}, below={below}).'
+        )
+    corrected=read.model_copy(deep=True);changes=[]
+    for tick,x in zip(corrected.ticks,tick_centers):
+        original=tick.model_dump()
+        if abs(x-original['x']*w/1000)>max_shift:
+            raise ValueError('Refined tick shift exceeds the reviewed tolerance.')
+        tick.x=x*1000/w;tick.y=y1*1000/h
         changes.append(dict(original=original,corrected=tick.model_dump(),shift_px=x-original['x']*w/1000))
     bounds=box.model_copy(update=dict(left=x0*1000/w,top=y0*1000/h,right=x1*1000/w,bottom=y1*1000/h))
-    return corrected,bounds,dict(method='dark_frame_and_nearby_ticks/1',frame_pixels=frame,tick_candidates_px=xs,changes=changes,
+    return corrected,bounds,dict(method='dark_frame_and_model_seeded_ticks/3',frame_pixels=frame,
+        tick_side=tick_side,tick_candidates_px=[float(x0),*tick_centers,float(x1)],changes=changes,
         notice='Model values retained; only positions refined. No OCR, sample or peak validation.')
 
 

@@ -68,3 +68,21 @@ def test_framed_stacked_traces_do_not_merge_via_border():
     assert len({c['trace_id'] for c in cs})==3
     for apex in (25,120,200):
         assert any(abs(c['x']-150)<=2 and abs(c['y']-apex)<=2 for c in cs)
+
+
+def test_colored_stacked_traces_remain_separate_when_peaks_touch_upper_trace():
+    from backend.xrd_pixels import scan_peaks
+    im=Image.new('RGB',(360,300),'white')
+    draw=ImageDraw.Draw(im)
+    draw.rectangle((10,10,350,290),outline='black',width=2)
+    for base,peak,color in [(170,110,'orange'),(280,170,'purple')]:
+        draw.line(
+            [(20,base),(165,base),(180,peak),(195,base),(340,base)],
+            fill=color,
+            width=4,
+        )
+    candidates=scan_peaks(im,(10,10,350,290))
+    assert any(abs(c['x']-180)<3 and abs(c['y']-110)<4 for c in candidates)
+    assert any(abs(c['x']-180)<3 and abs(c['y']-170)<4 for c in candidates)
+    groups={c['color_group'] for c in candidates}
+    assert len(groups)>=2

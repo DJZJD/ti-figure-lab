@@ -1,0 +1,12 @@
+{
+  "schema_version": "paper-profile/1",
+  "id": "iron",
+  "version": "0.0.0",
+  "display_name": "Iron and steels",
+  "material_family": "metal",
+  "status": "planned",
+  "capabilities": [],
+  "contracts": {},
+  "prompts": {},
+  "notes": "Planned profile used to verify that the core does not depend on titanium-specific concepts."
+}

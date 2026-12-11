@@ -11,7 +11,7 @@ async function request<T>(path:string,body?:unknown,signal?:AbortSignal):Promise
   const data=await response.json();if(!response.ok)throw new Error(typeof data.detail==='string'?data.detail:'The batch request failed.');return data;
 }
 
-export function TableBatches({onClose,onOpen}:{onClose:()=>void;onOpen:(id:string)=>Promise<void>}){
+export function TableBatches({onClose,onOpen,embedded=false}:{onClose?:()=>void;onOpen:(id:string)=>Promise<void>;embedded?:boolean}){
   const [items,setItems]=useState<Item[]>([]),[selected,setSelected]=useState('');
   const [preview,setPreview]=useState<Preview|null>(null),[error,setError]=useState('');
   const [loading,setLoading]=useState(true),[busy,setBusy]=useState(false),[refresh,setRefresh]=useState(0);
@@ -26,8 +26,8 @@ export function TableBatches({onClose,onOpen}:{onClose:()=>void;onOpen:(id:strin
   async function importBatch(){if(!preview)return;setBusy(true);setError('');try{
     setImported(await request('/'+preview.case_id+'/import',{preview_hash:preview.preview_hash}));
   }catch(e){setError((e as Error).message);}finally{setBusy(false);}}
-  return <div className="modal-backdrop"><section className="modal batch-dialog" role="dialog" aria-modal="true" aria-labelledby="batch-title">
-    <div className="section-row"><div><span className="eyebrow">LOCAL TABLE PIPELINE</span><h2 id="batch-title">Table batches</h2></div><button disabled={busy} onClick={onClose}>Close</button></div>
+  return <div className={embedded?'embedded-review-frame':'modal-backdrop'}><section className={'modal batch-dialog'+(embedded?' embedded-review':'')} role={embedded?undefined:'dialog'} aria-modal={embedded?undefined:true} aria-labelledby="batch-title">
+    <div className="section-row"><div><span className="eyebrow">LOCAL TABLE PIPELINE</span><h2 id="batch-title">Mapped table batches</h2></div>{!embedded&&<button disabled={busy} onClick={onClose}>Close</button>}</div>
     <p className="muted">Inspect configured PDF table results, then import mapped values as pending records. Exact matches do not establish experimental truth. No model call is made here.</p>
     <div className="batch-layout"><nav aria-label="Table cases"><button disabled={busy||loading} onClick={()=>{setLoading(true);setRefresh(v=>v+1);}}>Refresh batches</button>
       {items.map(item=><button key={item.case_id} disabled={busy} aria-pressed={selected===item.case_id} onClick={()=>setSelected(item.case_id)}>

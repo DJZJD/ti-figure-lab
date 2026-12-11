@@ -123,7 +123,7 @@ async def execute(root,ident,kind,send,rules):
                             binding=await call(f'{pid}-bind','bind_candidates',dict(kind=kind,
                                 target=safe_target,verified_evidence=evidence,candidates=candidates,
                                 instruction='Decide keep/reject/uncertain for EVERY candidate ID. Never invent IDs or coordinates. Reject text/artifacts; uncertain for unclear curve/sample identity. Use printed legend and verified evidence. All keeps remain pending review.'),Bindings,(pd/'candidates.png').read_bytes())
-                            result=await run_in_threadpool(apply_bindings,pd,result,binding)
+                            result=await run_in_threadpool(apply_bindings,pd,result,binding,pages)
                         except ValueError as err:
                             result['warnings'].append('Candidate binding failed; original unverified proposals retained: '+str(err))
                             pj.write_json(pd/'result.json',result)
@@ -192,6 +192,7 @@ async def remeasure(root,ident,kind,panel_id,send,rules):
         if rejected:measured.warnings.append('Some condition evidence was excluded; verify independently.')
         result=await run_in_threadpool(build_result,dest,target,measured,transform,kind)
         item['previous_attempt']={k:v for k,v in item.items() if k not in ('remeasure','previous_attempt')}
+        item.pop('review',None)
         item.pop('project_id',None)
         item.update(result=result,status='needs_review',error=None,crop=f'vision/{run["id"]}/{panel_id}/{retry["id"]}/crop.png',overlay=f'vision/{run["id"]}/{panel_id}/{retry["id"]}/overlay.png')
         retry['status']='needs_review'
@@ -224,6 +225,7 @@ def recompute_xrd(root,ident,panel_id,request,kind='xrd'):
         try:
             result=build_result(dest,pg_target.model_validate(item['selection']),(XRD if kind=='xrd' else Micrograph).model_validate(pj.read_json(parsed)),transform,kind)
             item['local_previous_attempt']={k:v for k,v in item.items() if k not in ('local_recompute','local_previous_attempt')}
+            item.pop('review',None)
             item.pop('project_id',None)
             item.update(result=result,status='needs_review',error=None,crop=f'vision/{run["id"]}/{panel_id}/{rid}/crop.png',overlay=f'vision/{run["id"]}/{panel_id}/{rid}/overlay.png')
             item['local_recompute']['status']='needs_review';run['status']='awaiting_review'

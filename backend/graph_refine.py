@@ -86,6 +86,7 @@ async def execute(root,ident,panel_id,send):
         result=pg.build_result(dest,target,measured,transform)
         result['pixel_refinement']=True;pj.write_json(dest/'result.json',result)
         item['original_proposal']=dict(status=item['status'],error=item.get('error'),result=item.get('result'),project_id=item.get('project_id'))
+        item.pop('review',None)
         item.pop('project_id',None)
         item.update(status='needs_review',error=None,result=result,crop=str((dest/'crop.png').relative_to(folder)).replace('\\','/'),overlay=str((dest/'overlay.png').relative_to(folder)).replace('\\','/'))
         item['refinement'].update(status='needs_review',result_path=str(dest.relative_to(folder)).replace('\\','/'))

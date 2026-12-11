@@ -1,0 +1,118 @@
+{
+  "schema_version": "paper-profile-field-catalog/1",
+  "profile_id": "titanium",
+  "fields": [
+    {
+      "code": "solution_temperature",
+      "label": "Solution temperature",
+      "aliases": ["solution temp", "solution treatment temperature"],
+      "semantic_path": "processing.solution_temperature",
+      "canonical_unit": "°C",
+      "accepted_units": ["°C", "degC", "C"]
+    },
+    {
+      "code": "aging_temperature",
+      "label": "Aging temperature",
+      "aliases": ["ageing temperature", "aging temp"],
+      "semantic_path": "processing.aging_temperature",
+      "canonical_unit": "°C",
+      "accepted_units": ["°C", "degC", "C"]
+    },
+    {
+      "code": "aging_time",
+      "label": "Aging time",
+      "aliases": ["ageing time", "holding time"],
+      "semantic_path": "processing.aging_time",
+      "canonical_unit": "h",
+      "accepted_units": ["h", "hr", "hour", "min"]
+    },
+    {
+      "code": "alpha_lamella_width",
+      "label": "Alpha lamella width",
+      "aliases": ["width of alpha lamella", "lamellar width", "alpha plate width"],
+      "semantic_path": "microstructure.alpha_lamella_width",
+      "canonical_unit": "nm",
+      "accepted_units": ["nm", "µm", "um"]
+    },
+    {
+      "code": "beta_grain_size",
+      "label": "Beta grain size",
+      "aliases": ["prior beta grain size", "beta grain diameter"],
+      "semantic_path": "microstructure.beta_grain_size",
+      "canonical_unit": "µm",
+      "accepted_units": ["µm", "um", "nm", "mm"]
+    },
+    {
+      "code": "alpha_phase_fraction",
+      "label": "Alpha phase fraction",
+      "aliases": ["alpha volume fraction", "primary alpha fraction"],
+      "semantic_path": "microstructure.alpha_phase_fraction",
+      "canonical_unit": "%",
+      "accepted_units": ["%", "vol%"]
+    },
+    {
+      "code": "yield_strength",
+      "label": "Yield strength",
+      "aliases": ["ys", "yield stress", "0.2% yield strength", "Rp0.2"],
+      "semantic_path": "mechanical.yield_strength",
+      "canonical_unit": "MPa",
+      "accepted_units": ["MPa", "GPa", "ksi"]
+    },
+    {
+      "code": "tensile_strength",
+      "label": "Tensile strength",
+      "aliases": ["uts", "ultimate tensile strength", "tensile stress"],
+      "semantic_path": "mechanical.tensile_strength",
+      "canonical_unit": "MPa",
+      "accepted_units": ["MPa", "GPa", "ksi"]
+    },
+    {
+      "code": "elongation",
+      "label": "Elongation",
+      "aliases": ["elongation at fracture", "total elongation", "el"],
+      "semantic_path": "mechanical.elongation",
+      "canonical_unit": "%",
+      "accepted_units": ["%"]
+    },
+    {
+      "code": "reduction_of_area",
+      "label": "Reduction of area",
+      "aliases": ["area reduction", "ra"],
+      "semantic_path": "mechanical.reduction_of_area",
+      "canonical_unit": "%",
+      "accepted_units": ["%"]
+    },
+    {
+      "code": "impact_energy",
+      "label": "Impact energy",
+      "aliases": ["impact toughness", "absorbed energy", "charpy energy"],
+      "semantic_path": "mechanical.impact_energy",
+      "canonical_unit": "J/cm²",
+      "accepted_units": ["J/cm²", "J/cm2", "J"]
+    },
+    {
+      "code": "fracture_toughness",
+      "label": "Fracture toughness",
+      "aliases": ["kic", "KIC", "plane strain fracture toughness"],
+      "semantic_path": "mechanical.fracture_toughness",
+      "canonical_unit": "MPa·m^1/2",
+      "accepted_units": ["MPa·m^1/2", "MPa*m^0.5", "MPa sqrt(m)", "MPa√m"]
+    },
+    {
+      "code": "hardness",
+      "label": "Hardness",
+      "aliases": ["Vickers hardness", "HV"],
+      "semantic_path": "mechanical.hardness",
+      "canonical_unit": "HV",
+      "accepted_units": ["HV", "HV0.1", "HV1", "HV5", "HV10"]
+    },
+    {
+      "code": "lattice_spacing",
+      "label": "Lattice spacing",
+      "aliases": ["d spacing", "d-spacing", "interplanar spacing"],
+      "semantic_path": "characterization.lattice_spacing",
+      "canonical_unit": "Å",
+      "accepted_units": ["Å", "angstrom", "nm"]
+    }
+  ]
+}

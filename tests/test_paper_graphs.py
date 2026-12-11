@@ -52,6 +52,18 @@ def test_caption_must_be_contiguous_within_one_supplied_reading():
     with pytest.raises(ValueError):pg.validate_evidence(target,[page])
 
 
+def test_caption_fabricated_suffix_is_trimmed_to_an_exact_source_prefix():
+    source='Figure 2. X-ray diffraction patterns of the TA15 Titanium Alloy con-'
+    t=selection()['targets'][0]
+    t['evidence'][0]['quote']=source+' ditions.'
+    checked,rejected=pg.validate_evidence(
+        pg.Target.model_validate(t),[{'text':source}]
+    )
+    assert rejected==[]
+    assert checked[0]['quote']==source
+    assert checked[0]['quote_repair']['reason']=='trimmed_to_exact_prefix'
+
+
 @pytest.mark.parametrize('bad_pages',[[0],[1,1],[2],[1,3]])
 def test_figure_page_references_rejected(bad_pages):
     t=selection()['targets'][0];t['figure_pages']=bad_pages
